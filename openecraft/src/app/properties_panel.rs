@@ -772,7 +772,13 @@ impl App {
             };
             if let Some(name) = label_name {
                 ui.label(name);
-                ui.add(egui::TextEdit::singleline(&mut edited.label).desired_width(120.0));
+                ui.horizontal(|ui| {
+                    ui.add(egui::TextEdit::singleline(&mut edited.label).desired_width(120.0));
+                    // A terminal on a level set on its symbol is `designation@level`.
+                    if let (true, Some(level)) = (def.func == Func::Terminal, s.level.filter(|l| *l > 1)) {
+                        ui.weak(format!("@{level}"));
+                    }
+                });
                 ui.end_row();
             }
             if def.func.has_tag() {
@@ -830,8 +836,14 @@ impl App {
         // A device box takes its connection points to another device.
         let box_points = if device_boxes::is_box(&s) { device_boxes::points_of(&self.session.prj, &self.session.prj.pages[pi], s.id) } else { Vec::new() };
         if edited != s {
+            // A terminal renamed on its strip takes its jumper, order and level along.
+            let relabel = (def.func == Func::Terminal && edited.label != s.label && edited.tag == s.tag).then(|| edited.label.clone());
+            let label = if relabel.is_some() { s.label.clone() } else { edited.label.clone() };
             // Turned and mirrored with its wires.
-            self.session.prj.pages[pi].symbols[si] = SymbolInst { rot: s.rot, mirror: s.mirror, ..edited.clone() };
+            self.session.prj.pages[pi].symbols[si] = SymbolInst { rot: s.rot, mirror: s.mirror, label, ..edited.clone() };
+            if let Some(new) = relabel {
+                openecraft_core::strips::relabel(&mut self.session.prj, &s.tag, pi, si, &new);
+            }
             if edited.tag != s.tag {
                 for p in self.session.prj.pages[pi].symbols.iter_mut().filter(|p| box_points.contains(&p.id)) {
                     p.tag.clone_from(&edited.tag);

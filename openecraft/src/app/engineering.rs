@@ -566,8 +566,9 @@ impl App {
                 for (key, j) in jumpers_set {
                     strips::set_jumper(prj, &strip, &key, j);
                 }
+                let mut refused = None;
                 for (t, level) in levels {
-                    strips::set_level(prj, &strip, &t, level);
+                    refused = strips::set_level(prj, &strip, &t, level).err().or(refused);
                 }
                 for (page, sym, new) in relabel {
                     strips::relabel(prj, &strip, page, sym, &new);
@@ -580,10 +581,13 @@ impl App {
                         d.order.clear();
                     }
                 }
-                renumber.then(|| strips::renumber(prj, &strip))
+                (renumber.then(|| strips::renumber(prj, &strip)), refused)
             });
-            if let Some(n) = renumbered {
+            if let Some(n) = renumbered.0 {
                 self.notify(ctx, tr_fmt!("{}: {} terminals renumbered", strip, n));
+            }
+            if let Some(e) = renumbered.1 {
+                self.notify_error(ctx, e);
             }
         }
         if let Some((pg, id)) = jump {
