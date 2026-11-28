@@ -388,7 +388,7 @@ fn one_designation_on_several_levels() {
 
     // The terminal diagram lists every level under its own name.
     let an = crate::analysis::Analysis::checked(&prj);
-    let shown: Vec<String> = an.report(&prj, ReportKind::TerminalDiagram).unwrap().rows.iter().filter(|r| r[0] == "-X1").map(|r| format!("{}/{}", r[1], r[2])).collect();
+    let shown: Vec<String> = an.report(&prj, ReportKind::TerminalDiagram).unwrap().rows.iter().filter(|r| r[0] == "-X1" && !r[1].starts_with("End ")).map(|r| format!("{}/{}", r[1], r[2])).collect();
     assert_eq!(shown[..3], ["1/1", "1@2/2", "1@3/3"]);
     assert_eq!(shown.len(), 6);
 
