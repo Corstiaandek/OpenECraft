@@ -351,6 +351,7 @@ Hoses, fluid nets and groups, electro-fluid links and PCT loops	Slanger, fluidne
 Hyperlink (URL)	Hyperlink (URL)
 IP address or bus address	IP-adresse eller busadresse
 IT system with distributed neutral	IT-system med fremført nulleder
+Id of one terminal symbol (see get_strip): its level and jumper then belong to that symbol alone, so terminals with the same designation on several levels can differ	Id på ét klemsymbol (se get_strip): dets niveau og strop hører så kun til det symbol, så klemmer med samme betegnelse på flere niveauer kan være forskellige
 Id of the door or window (as listed by list_rooms)	Id for døren eller vinduet (som vist af list_rooms)
 Id of the panel item (from mounting_list)	Layoutelementets id (fra mounting_list)
 Id of the path or reservation	Id for vejen eller reservationen

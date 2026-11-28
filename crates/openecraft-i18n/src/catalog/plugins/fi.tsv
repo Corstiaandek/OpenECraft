@@ -351,6 +351,7 @@ Hoses, fluid nets and groups, electro-fluid links and PCT loops	Letkut, fluidive
 Hyperlink (URL)	Hyperlinkki (URL)
 IP address or bus address	IP-osoite tai väyläosoite
 IT system with distributed neutral	IT-järjestelmä jaetulla nollajohtimella
+Id of one terminal symbol (see get_strip): its level and jumper then belong to that symbol alone, so terminals with the same designation on several levels can differ	Yhden liittimen symbolin tunnus (ks. get_strip): sen taso ja silta kuuluvat silloin vain tälle symbolille, joten samannimiset liittimet usealla tasolla voivat erota
 Id of the door or window (as listed by list_rooms)	Oven tai ikkunan tunnus (kuten list_rooms luettelee)
 Id of the panel item (from mounting_list)	Asennusosan ID (komennosta mounting_list)
 Id of the path or reservation	Polun tai varauksen tunniste

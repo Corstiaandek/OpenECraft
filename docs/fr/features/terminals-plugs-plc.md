@@ -24,7 +24,17 @@ commutateur pour les accessoires automatiques.
 **Bornes à étages** : une borne à l'étage 2 ou supérieur se trouve sur le bloc de la
 borne qui la précède (un article par bloc, données techniques `Levels: 2`) ; le plan de
 bornes liste chaque étage, la disposition sur le rail et la nomenclature comptent les
-blocs, et la vérification signale plus d'étages que l'article n'en a. **Types de pont** :
+blocs, et la vérification signale plus d'étages que l'article n'en a. L'étage est une
+propriété de la borne : par défaut il appartient à la désignation (`set_terminal` avec
+`level`), mais il peut être réglé sur le symbole de la borne lui-même (`set_terminal`
+avec `id`, l'id du symbole donné par `get_strip`, ou le champ `level` du symbole dans le
+fichier du projet), de sorte que des bornes de même désignation sur plusieurs étages,
+comme sur les schémas où chaque étage d'un bloc s'appelle `3`, restent des bornes à
+part : chacune est une borne distincte dans la netlist, le bornier la place sur le bloc
+de la borne qui la précède, et les références (liste des connexions, plan de bornes)
+nomment les étages supérieurs `-X1:3@2` ; un pont entre elles se règle par
+`set_terminal` avec `id` et `jumper` et relie exactement ces symboles. Sans étage sur les
+symboles, rien ne change. **Types de pont** :
 ponts enfichables (données techniques `Jumper`), ponts à cavalier (`Saddle jumper`) et
 ponts filaires (n'importe quel étage, sans article) ; les ponts enfichables et à cavalier
 doivent rester sur un seul étage. Commandes :

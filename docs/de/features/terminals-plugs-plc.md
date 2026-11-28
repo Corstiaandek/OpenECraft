@@ -22,7 +22,16 @@ einen Schalter für das automatische Zubehör.
 **Etagenklemmen**: Eine Klemme auf Etage 2 oder höher sitzt auf dem Block der
 Klemme davor (ein Artikel je Block, technische Daten `Levels: 2`); der Klemmenplan
 listet jede Etage, der Aufbau auf der Schiene und die Stückliste zählen Blöcke,
-und die Prüfung meldet mehr Etagen, als der Artikel hat. **Brückenarten**: Steckbrücken
+und die Prüfung meldet mehr Etagen, als der Artikel hat. Die Etage ist eine
+Eigenschaft der Klemme: standardmäßig gehört sie zur Bezeichnung (`set_terminal` mit
+`level`), sie lässt sich aber am Klemmensymbol selbst setzen (`set_terminal` mit `id`,
+der Symbol-Id aus `get_strip`, oder das Feld `level` des Symbols in der Projektdatei),
+sodass Klemmen mit derselben Bezeichnung auf mehreren Etagen, wie auf Zeichnungen, in
+denen jede Etage eines Blocks `3` heißt, eigene Klemmen bleiben: jede ist im Netz eine
+eigene Klemme, die Leiste führt sie auf dem Block der Klemme davor, und die Verweise
+(Verbindungsliste, Klemmenplan) nennen die oberen `-X1:3@2`; eine Brücke dazwischen
+setzt `set_terminal` mit `id` und `jumper` und überbrückt genau diese Symbole. Ohne Etage
+an den Symbolen ändert sich nichts. **Brückenarten**: Steckbrücken
 (technische Daten `Jumper`), Sattelbrücken (`Saddle jumper`) und Drahtbrücken (jede
 Etage, kein Artikel); Steck- und Sattelbrücken müssen auf einer Etage bleiben. Befehle:
 `list_strips`, `get_strip`, `set_terminal`, `set_jumper_kind`, `set_strip`,

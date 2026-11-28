@@ -23,7 +23,16 @@ tiene un interruptor para los accesorios automáticos.
 **Bornes de varios niveles**: un borne en el nivel 2 o superior se asienta en el bloque
 del borne anterior (un artículo por bloque, dato técnico `Levels: 2`); el diagrama de
 bornes lista cada nivel, la disposición del carril y la lista de materiales cuentan
-bloques, y la comprobación notifica más niveles de los que tiene el artículo. **Tipos
+bloques, y la comprobación notifica más niveles de los que tiene el artículo. El nivel es una
+propiedad del borne: por defecto pertenece a la designación (`set_terminal` con
+`level`), pero puede fijarse en el propio símbolo del borne (`set_terminal` con `id`, el
+id del símbolo que da `get_strip`, o el campo `level` del símbolo en el archivo del
+proyecto), de modo que bornes con la misma designación en varios niveles, como en los
+esquemas donde cada nivel de un bloque se llama `3`, siguen siendo bornes distintos:
+cada uno es un borne propio en la lista de redes, la regleta lo coloca en el bloque del
+borne anterior y las referencias (lista de conexiones, diagrama de bornes) llaman a los
+superiores `-X1:3@2`; un puente entre ellos se fija con `set_terminal` con `id` y
+`jumper` y une exactamente esos símbolos. Sin nivel en los símbolos nada cambia. **Tipos
 de puente**: puentes enchufables (dato técnico `Jumper`), puentes de silleta
 (`Saddle jumper`) y puentes de cable (cualquier nivel, sin artículo); los puentes
 enchufables y los de silleta deben quedarse en un mismo nivel. Comandos:

@@ -351,6 +351,7 @@ Hoses, fluid nets and groups, electro-fluid links and PCT loops	Шланги, г
 Hyperlink (URL)	Гіперпосилання (URL)
 IP address or bus address	IP-адреса або адреса на шині
 IT system with distributed neutral	IT-система з розподіленим нейтральним провідником
+Id of one terminal symbol (see get_strip): its level and jumper then belong to that symbol alone, so terminals with the same designation on several levels can differ	Id одного символу клеми (див. get_strip): її рівень і перемичка тоді стосуються лише цього символу, тож клеми з однаковим позначенням на кількох рівнях можуть відрізнятися
 Id of the door or window (as listed by list_rooms)	Id дверей чи вікна (як у list_rooms)
 Id of the panel item (from mounting_list)	Ідентифікатор елемента компонування (з mounting_list)
 Id of the path or reservation	Ідентифікатор траси або резервування

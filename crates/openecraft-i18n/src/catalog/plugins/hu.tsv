@@ -351,6 +351,7 @@ Hoses, fluid nets and groups, electro-fluid links and PCT loops	Tömlők, fluidh
 Hyperlink (URL)	Hivatkozás (URL)
 IP address or bus address	IP-cím vagy buszcím
 IT system with distributed neutral	IT-rendszer kivezetett nullavezetővel
+Id of one terminal symbol (see get_strip): its level and jumper then belong to that symbol alone, so terminals with the same designation on several levels can differ	Egy kapocssymbol azonosítója (lásd get_strip): szintje és áthidalója ekkor csak ehhez a szimbólumhoz tartozik, így az azonos jelölésű, több szinten lévő kapcsok különbözhetnek
 Id of the door or window (as listed by list_rooms)	Az ajtó vagy ablak azonosítója (ahogy a list_rooms felsorolja)
 Id of the panel item (from mounting_list)	Az elrendezési elem azonosítója (a mounting_list alapján)
 Id of the path or reservation	Az út vagy foglalás azonosítója
