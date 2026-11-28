@@ -419,7 +419,9 @@ impl App {
         let before = data.clone();
         let (mut renumber, mut sort) = (false, false);
         let mut moved = None;
-        let mut relabel: Vec<(usize, usize, String, String)> = Vec::new();
+        let mut relabel: Vec<(usize, usize, String)> = Vec::new();
+        let mut levels: Vec<(strips::Terminal, u8)> = Vec::new();
+        let mut jumpers_set: Vec<(String, u32)> = Vec::new();
         let mut jump = None;
         ui.scope(|ui| {
             if tags.is_empty() {
@@ -527,23 +529,20 @@ impl App {
                         let mut label = r.label.clone();
                         ui.add_sized([50.0, 20.0], egui::TextEdit::singleline(&mut label));
                         if label != r.label {
-                            relabel.push((t.page, t.sym, r.label.clone(), label));
+                            relabel.push((t.page, t.sym, label));
                         }
                         let mut level = r.level;
-                        if ui.add(egui::DragValue::new(&mut level).range(1..=4)).on_hover_text(tr("Level of a multi-level terminal: upper levels sit on the block of the terminal before")).changed() {
-                            if level <= 1 {
-                                data.levels.remove(&r.label);
-                            } else {
-                                data.levels.insert(r.label.clone(), level);
-                            }
+                        if ui
+                            .add(egui::DragValue::new(&mut level).range(1..=4))
+                            .on_hover_text(tr("Level of a multi-level terminal: upper levels sit on the block of the terminal before, or on the block of their designation where a terminal of it has its level on the symbol"))
+                            .changed()
+                        {
+                            levels.push((t.clone(), level));
                         }
-                        let mut j = data.jumpers.get(&r.label).copied().unwrap_or(0);
+                        // Jumpers know the terminal by its key (`designation@level` on a level of its symbol).
+                        let mut j = r.jumper;
                         if ui.add(egui::DragValue::new(&mut j).range(0..=99)).on_hover_text(tr("0 = no jumper")).changed() {
-                            if j == 0 {
-                                data.jumpers.remove(&r.label);
-                            } else {
-                                data.jumpers.insert(r.label.clone(), j);
-                            }
+                            jumpers_set.push((t.key.clone(), j));
                         }
                         ui.label(&r.external);
                         ui.label(&r.internal);
@@ -557,34 +556,35 @@ impl App {
                 });
             });
         });
-        if data != before {
-            self.session.prj.strips.insert(strip.clone(), data);
-        }
-        for (page, sym, old, new) in relabel {
-            self.session.prj.pages[page].symbols[sym].label = new.clone();
-            if let Some(d) = self.session.prj.strips.get_mut(&strip) {
-                if let Some(j) = d.jumpers.remove(&old) {
-                    d.jumpers.insert(new.clone(), j);
+        let changed = data != before || !relabel.is_empty() || !levels.is_empty() || !jumpers_set.is_empty() || moved.is_some() || sort || renumber;
+        if changed {
+            // Placed in the panel layout, the strip takes the length of its blocks after the edits.
+            let renumbered = openecraft_core::panel::refitting(&mut self.session.prj, &strip, |prj| {
+                if data != before {
+                    prj.strips.insert(strip.clone(), data);
                 }
-                if let Some(l) = d.levels.remove(&old) {
-                    d.levels.insert(new.clone(), l);
+                for (key, j) in jumpers_set {
+                    strips::set_jumper(prj, &strip, &key, j);
                 }
-                for o in d.order.iter_mut().filter(|o| **o == old) {
-                    *o = new.clone();
+                for (t, level) in levels {
+                    strips::set_level(prj, &strip, &t, level);
                 }
+                for (page, sym, new) in relabel {
+                    strips::relabel(prj, &strip, page, sym, &new);
+                }
+                if let Some((i, up)) = moved {
+                    strips::move_terminal(prj, &strip, i, up);
+                }
+                if sort {
+                    if let Some(d) = prj.strips.get_mut(&strip) {
+                        d.order.clear();
+                    }
+                }
+                renumber.then(|| strips::renumber(prj, &strip))
+            });
+            if let Some(n) = renumbered {
+                self.notify(ctx, tr_fmt!("{}: {} terminals renumbered", strip, n));
             }
-        }
-        if let Some((i, up)) = moved {
-            strips::move_terminal(&mut self.session.prj, &strip, i, up);
-        }
-        if sort {
-            if let Some(d) = self.session.prj.strips.get_mut(&strip) {
-                d.order.clear();
-            }
-        }
-        if renumber {
-            let n = strips::renumber(&mut self.session.prj, &strip);
-            self.notify(ctx, tr_fmt!("{}: {} terminals renumbered", strip, n));
         }
         if let Some((pg, id)) = jump {
             self.goto(pg, id);

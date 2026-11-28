@@ -620,3 +620,50 @@ fn a_block_drawn_only_on_upper_levels_has_no_terminal_on_level_one() {
     let after = crate::analysis::Analysis::checked(&prj).report(&prj, ReportKind::BillOfMaterials).unwrap().rows.clone();
     assert_eq!(before, after);
 }
+
+#[test]
+fn the_strip_window_edits_terminals_by_their_key() {
+    // -X1:1 on levels 1, 2 and 3 by its symbols, edited row by row.
+    let mut prj = stacked();
+    let row = |prj: &Project, key: &str| terminals(prj, "-X1").into_iter().find(|t| t.key == key).unwrap();
+    let second = row(&prj, "1@2");
+    set_jumper(&mut prj, "-X1", &second.key, 4);
+    let nl = Netlist::build(&prj, true);
+    assert_eq!(rows(&prj, "-X1", &nl, &nl).iter().map(|r| r.jumper).collect::<Vec<_>>(), [0, 4, 0, 0, 0, 0]);
+    // The level goes to the symbol, and its jumper with it.
+    set_level(&mut prj, "-X1", &second, 4);
+    let data = &prj.strips["-X1"];
+    assert!(data.levels.is_empty(), "{:?}", data.levels);
+    assert_eq!(data.jumpers.iter().map(|(k, j)| (k.as_str(), *j)).collect::<Vec<_>>(), [("1@4", 4)]);
+    assert_eq!(terminals(&prj, "-X1").iter().map(|t| t.key.as_str()).collect::<Vec<_>>(), ["1", "1@3", "1@4", "2", "3", "PE"]);
+    // Renamed, the terminal takes its jumper along; the others keep the designation.
+    let fourth = row(&prj, "1@4");
+    relabel(&mut prj, "-X1", fourth.page, fourth.sym, "7");
+    assert_eq!(prj.strips["-X1"].jumpers.get("7@4"), Some(&4));
+    assert!(!prj.strips["-X1"].jumpers.contains_key("1@4"));
+    assert_eq!(terminals(&prj, "-X1").iter().filter(|t| t.label == "1").count(), 2);
+    set_jumper(&mut prj, "-X1", "7@4", 0);
+    assert!(prj.strips["-X1"].jumpers.is_empty());
+
+    // A strip without levels on its symbols keeps the levels of its designations.
+    let mut prj = demo_project();
+    let two = row(&prj, "2");
+    set_level(&mut prj, "-X1", &two, 2);
+    assert_eq!(prj.strips["-X1"].levels.get("2"), Some(&2));
+    assert!(prj.pages.iter().flat_map(|p| &p.symbols).all(|s| s.level.is_none()));
+    relabel(&mut prj, "-X1", two.page, two.sym, "5");
+    assert_eq!(prj.strips["-X1"].levels.get("5"), Some(&2));
+}
+
+#[test]
+fn edits_of_the_strip_window_refit_the_placed_strip() {
+    let mut prj = stacked();
+    let (ei, id) = prj.layout.find_device("-X1").map(|(e, it)| (e, it.id)).unwrap();
+    let length = strip_length(&prj, "-X1");
+    prj.layout.enclosures[ei].items.iter_mut().find(|i| i.id == id).unwrap().w = length;
+    let top = terminals(&prj, "-X1").into_iter().find(|t| t.key == "1@3").unwrap();
+    // Level 1 for the third symbol: one block more, and the strip one terminal longer.
+    crate::panel::refitting(&mut prj, "-X1", |prj| set_level(prj, "-X1", &top, 1));
+    let w = prj.layout.enclosures[ei].item(id).unwrap().w;
+    assert!((w - length - TERMINAL_WIDTH).abs() < 0.01, "{w} {length}");
+}

@@ -148,6 +148,43 @@ pub fn set_jumper(prj: &mut Project, strip: &str, key: &str, jumper: u32) {
     }
 }
 
+/// Sets the level of terminal `t` as the strip window does: by its symbol where a
+/// symbol of its designation has a level of its own, else by the designation.
+pub fn set_level(prj: &mut Project, strip: &str, t: &Terminal, level: u8) {
+    let by_symbol = terminals(prj, strip).iter().any(|o| o.label == t.label && prj.pages[o.page].symbols[o.sym].level.is_some());
+    if by_symbol {
+        set_symbol_level(prj, strip, t.page, t.sym, level);
+    } else {
+        set_designation_level(prj, strip, &t.label, level);
+    }
+}
+
+/// Gives the terminal symbol `(page, sym)` of `strip` the designation `new`. Its
+/// jumper (by its key, `designation@level` too), the level of the strip and its place
+/// in the order go with it, or are copied while another symbol keeps the old ones.
+pub fn relabel(prj: &mut Project, strip: &str, page: usize, sym: usize, new: &str) {
+    let s = &prj.pages[page].symbols[sym];
+    let (old, old_key, by_symbol) = (s.label.clone(), s.terminal_key(), s.level.is_some());
+    prj.pages[page].symbols[sym].label = new.to_string();
+    let new_key = prj.pages[page].symbols[sym].terminal_key();
+    move_jumper(prj, strip, &old_key, &new_key);
+    let kept = terminals(prj, strip).iter().any(|t| t.label == old);
+    let Some(data) = prj.strips.get_mut(strip) else { return };
+    if !by_symbol {
+        let level = if kept { data.levels.get(&old).copied() } else { data.levels.remove(&old) };
+        if let Some(l) = level {
+            data.levels.entry(new.to_string()).or_insert(l);
+        }
+    }
+    if !kept {
+        for o in data.order.iter_mut().filter(|o| **o == old) {
+            *o = new.to_string();
+        }
+    } else if let (Some(i), false) = (data.order.iter().position(|o| *o == old), data.order.iter().any(|o| o == new)) {
+        data.order.insert(i + 1, new.to_string());
+    }
+}
+
 /// The jumper of key `old` after a symbol took the key `new`: moved, or copied while
 /// another symbol keeps the old key.
 fn move_jumper(prj: &mut Project, strip: &str, old: &str, new: &str) {
