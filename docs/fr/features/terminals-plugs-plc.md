@@ -31,10 +31,15 @@ avec `id`, l'id du symbole donné par `get_strip`, ou le champ `level` du symbol
 fichier du projet), de sorte que des bornes de même désignation sur plusieurs étages,
 comme sur les schémas où chaque étage d'un bloc s'appelle `3`, restent des bornes à
 part : chacune est une borne distincte dans la netlist, le bornier la place sur le bloc
-de la borne qui la précède, et les références (liste des connexions, plan de bornes)
-nomment les étages supérieurs `-X1:3@2` ; un pont entre elles se règle par
-`set_terminal` avec `id` et `jumper` et relie exactement ces symboles. Sans étage sur les
-symboles, rien ne change. **Types de pont** :
+de sa désignation (une désignation, un bloc, même si seuls ses étages supérieurs sont
+dessinés), et les références (liste des connexions, plan de raccordement des bornes,
+plan de bornes) nomment les étages supérieurs `-X1:3@2` ; un pont entre elles se règle
+par `set_terminal` avec `id` et `jumper` et relie exactement ces symboles, aussi sur un
+même étage d'un bloc à l'autre. La renumérotation garde les étages d'un bloc sous un
+même numéro. Un bornier placé dans l'implantation prend la nouvelle longueur quand
+`set_terminal`, `set_strip` ou `renumber_strip` changent son nombre de blocs, de sorte que
+chaque bloc garde la largeur de son article (un bornier allongé ou raccourci à la main
+garde sa longueur). Sans étage sur les symboles, rien ne change. **Types de pont** :
 ponts enfichables (données techniques `Jumper`), ponts à cavalier (`Saddle jumper`) et
 ponts filaires (n'importe quel étage, sans article) ; les ponts enfichables et à cavalier
 doivent rester sur un seul étage. Commandes :

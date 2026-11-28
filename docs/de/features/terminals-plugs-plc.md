@@ -28,10 +28,15 @@ Eigenschaft der Klemme: standardmäßig gehört sie zur Bezeichnung (`set_termin
 der Symbol-Id aus `get_strip`, oder das Feld `level` des Symbols in der Projektdatei),
 sodass Klemmen mit derselben Bezeichnung auf mehreren Etagen, wie auf Zeichnungen, in
 denen jede Etage eines Blocks `3` heißt, eigene Klemmen bleiben: jede ist im Netz eine
-eigene Klemme, die Leiste führt sie auf dem Block der Klemme davor, und die Verweise
-(Verbindungsliste, Klemmenplan) nennen die oberen `-X1:3@2`; eine Brücke dazwischen
-setzt `set_terminal` mit `id` und `jumper` und überbrückt genau diese Symbole. Ohne Etage
-an den Symbolen ändert sich nichts. **Brückenarten**: Steckbrücken
+eigene Klemme, die Leiste führt sie auf dem Block ihrer Bezeichnung (eine Bezeichnung,
+ein Block, auch wenn nur ihre oberen Etagen gezeichnet sind), und die Verweise
+(Verbindungsliste, Klemmenanschlussplan, Klemmenplan) nennen die oberen `-X1:3@2`; eine
+Brücke dazwischen setzt `set_terminal` mit `id` und `jumper` und überbrückt genau diese
+Symbole, auch auf einer Etage über mehrere Blöcke. Das Umnummerieren hält die Etagen
+eines Blocks unter einer Nummer. Eine im Aufbauplan platzierte Leiste nimmt die neue
+Länge an, wenn `set_terminal`, `set_strip` oder `renumber_strip` die Zahl ihrer Blöcke
+ändern, sodass jeder Block die Breite seines Artikels behält (eine von Hand verlängerte
+oder gekürzte Leiste behält ihre Länge). Ohne Etage an den Symbolen ändert sich nichts. **Brückenarten**: Steckbrücken
 (technische Daten `Jumper`), Sattelbrücken (`Saddle jumper`) und Drahtbrücken (jede
 Etage, kein Artikel); Steck- und Sattelbrücken müssen auf einer Etage bleiben. Befehle:
 `list_strips`, `get_strip`, `set_terminal`, `set_jumper_kind`, `set_strip`,

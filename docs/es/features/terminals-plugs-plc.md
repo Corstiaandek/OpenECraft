@@ -29,10 +29,16 @@ propiedad del borne: por defecto pertenece a la designación (`set_terminal` con
 id del símbolo que da `get_strip`, o el campo `level` del símbolo en el archivo del
 proyecto), de modo que bornes con la misma designación en varios niveles, como en los
 esquemas donde cada nivel de un bloque se llama `3`, siguen siendo bornes distintos:
-cada uno es un borne propio en la lista de redes, la regleta lo coloca en el bloque del
-borne anterior y las referencias (lista de conexiones, diagrama de bornes) llaman a los
-superiores `-X1:3@2`; un puente entre ellos se fija con `set_terminal` con `id` y
-`jumper` y une exactamente esos símbolos. Sin nivel en los símbolos nada cambia. **Tipos
+cada uno es un borne propio en la lista de redes, la regleta lo coloca en el bloque de
+su designación (una designación, un bloque, también si solo se dibujan sus niveles
+superiores) y las referencias (lista de conexiones, esquema de conexión de bornes,
+diagrama de bornes) llaman a los superiores `-X1:3@2`; un puente entre ellos se fija con
+`set_terminal` con `id` y `jumper` y une exactamente esos símbolos, también en un mismo
+nivel de un bloque a otro. La renumeración mantiene los niveles de un bloque bajo un
+mismo número. Una regleta colocada en el plano de montaje toma la nueva longitud cuando
+`set_terminal`, `set_strip` o `renumber_strip` cambian su número de bloques, de modo que
+cada bloque conserva el ancho de su artículo (una regleta alargada o acortada a mano
+conserva su longitud). Sin nivel en los símbolos nada cambia. **Tipos
 de puente**: puentes enchufables (dato técnico `Jumper`), puentes de silleta
 (`Saddle jumper`) y puentes de cable (cualquier nivel, sin artículo); los puentes
 enchufables y los de silleta deben quedarse en un mismo nivel. Comandos:

@@ -27,9 +27,14 @@ the terminal: by default it belongs to the designation (`set_terminal` with
 `id`, the symbol id from `get_strip`, or the `level` field of the symbol in the project file), so that
 terminals with the same designation on several levels, as on drawings where every level
 of a block is called `3`, stay terminals of their own: each is its own terminal in the
-netlist, the strip lists it on the block of the terminal before it, and the references
-(connection list, terminal diagram) call the upper ones `-X1:3@2`; a jumper between
-them is set by `set_terminal` with `id` and `jumper` and bridges exactly those symbols.
+netlist, the strip lists it on the block of its designation (one designation, one
+block, also where only its upper levels are drawn), and the references (connection
+list, terminal connection diagram, terminal diagram) call the upper ones `-X1:3@2`; a jumper
+between them is set by `set_terminal` with `id` and `jumper` and bridges exactly those
+symbols, also on one level across blocks. Renumbering keeps the levels of a block under
+one number. A strip placed in the panel layout takes the new length when `set_terminal`,
+`set_strip` or `renumber_strip` change its number of blocks, so that every block keeps
+the width of its part (a strip made longer or shorter by hand keeps its length).
 Without a level on the symbols nothing changes. **Jumper kinds**: plug-in
 jumpers (tech data `Jumper`), saddle jumpers (`Saddle jumper`) and wire jumpers (any
 level, no part); plug-in and saddle jumpers must stay on one level. Commands:

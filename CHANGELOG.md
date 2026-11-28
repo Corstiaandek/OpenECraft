@@ -27,11 +27,15 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   terminal can be set on the terminal symbol (`set_terminal` with the symbol `id` and
   `level`, `level` in the project file), so that terminals with the same designation on
   several levels of a block stay separate: each is a terminal of its own in the
-  netlist, the strip lists it on the block of the terminal before it, the references
-  call the upper levels `-X1:3@2`, and jumpers (`set_terminal` with `id` and `jumper`)
-  bridge exactly the symbols they are set on, where the last symbol with the
-  designation used to win. Projects without levels on their symbols load and behave as
-  before.
+  netlist, the strip lists it on the block of its designation (one designation, one
+  block, also where only its upper levels are drawn), the references and the terminal
+  connection diagram call the upper levels `-X1:3@2`, jumpers (`set_terminal` with `id` and
+  `jumper`) bridge exactly the symbols they are set on, where the last symbol with the
+  designation used to win, and renumbering keeps the levels of a block under one
+  number. A terminal strip placed in the panel layout takes the length of its blocks
+  when `set_terminal`, `set_strip` or `renumber_strip` change their number, instead of
+  spreading them over the old length. Projects without levels on their symbols load and
+  behave as before.
 - **Cross-select between the schematic and the panel layout:** *View › Cross-select
   mode* (`Ctrl+Shift+X`) keeps the selections of the page, the panel layout and its 3D
   view in step, both ways and across the windows of panes, for devices, terminals,
