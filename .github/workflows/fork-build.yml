@@ -1,0 +1,54 @@
+name: Fork build
+on:
+  push:
+    branches: ['ci/**']
+  workflow_dispatch:
+jobs:
+  quick:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.97.0
+        with:
+          components: clippy
+      - run: cargo test --locked -p openecraft-core -p openecraft-api -p openecraft-i18n -p openecraft-parts
+      - run: cargo build --release --locked -p openecraft-cli
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openecraft-cli-windows
+          path: target/release/openecraft-cli.exe
+      - run: cargo clippy --locked -p openecraft-core -p openecraft-api -p openecraft-cli --all-targets -- -D warnings
+  full:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.97.0
+        with:
+          components: clippy
+      - run: cargo test --workspace --locked
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+  wasm:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.97.0
+        with:
+          components: clippy
+          targets: wasm32-unknown-unknown
+      - run: cargo clippy -p openecraft -p openecraft-parts-manager -p openecraft-website --target wasm32-unknown-unknown --locked -- -D warnings
+  mac-branch:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.97.0
+      - run: cargo test --locked -p openecraft-core kicad::tests::an_arc_passes_its_middle_point
+  mac-master:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: nilres/OpenECraft
+          ref: master
+      - uses: dtolnay/rust-toolchain@1.97.0
+      - run: git log -1 --format='%H %s'
+      - run: cargo test --locked -p openecraft-core kicad::tests::an_arc_passes_its_middle_point
