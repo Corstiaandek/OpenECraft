@@ -292,7 +292,7 @@ pub fn rows(prj: &Project, nl: &Netlist, open: &Netlist, kind: TableKind) -> Vec
                     let s = &prj.pages[t.page].symbols[t.sym];
                     out.push(Row {
                         key: t.id.to_string(),
-                        cells: vec![strip.clone(), t.label.clone(), s.function_text.clone(), prj.pages[t.page].name.clone()],
+                        cells: vec![strip.clone(), t.key.clone(), s.function_text.clone(), prj.pages[t.page].name.clone()],
                         target: Some((t.page, t.id)),
                         locked: prj.pages[t.page].locked,
                     });
@@ -558,12 +558,14 @@ fn set(prj: &mut Project, open: &Netlist, kind: TableKind, key: &str, column: us
         TableKind::Terminals => {
             let id: u64 = key.parse().map_err(|_| tr_fmt!("No terminal {}", key))?;
             let symbols = prj.symbol_table();
-            let Some(s) = prj.pages.iter_mut().flat_map(|pg| pg.symbols.iter_mut()).find(|s| s.id == id) else {
+            let at = prj.pages.iter().enumerate().find_map(|(pi, pg)| pg.symbols.iter().position(|s| s.id == id).map(|si| (pi, si)));
+            let Some((pi, si)) = at.filter(|&(pi, si)| symbols.get(&prj.pages[pi].symbols[si].sym).map(|d| d.func) == Some(Func::Terminal)) else {
                 return Err(tr_fmt!("No terminal {}", key));
             };
-            if symbols.get(&s.sym).map(|d| d.func) != Some(Func::Terminal) {
-                return Err(tr_fmt!("No terminal {}", key));
+            if column == 1 {
+                return set_terminal_key(prj, pi, si, value);
             }
+            let s = &mut prj.pages[pi].symbols[si];
             let field = match column {
                 0 => &mut s.tag,
                 1 => &mut s.label,
@@ -648,6 +650,36 @@ fn set(prj: &mut Project, open: &Netlist, kind: TableKind, key: &str, column: us
             let field = rest.rsplit_once('.').and_then(|(d, f)| crate::inspection::SourceField::from_key(f).map(|f| (d, f)));
             let Some((device, field)) = field.filter(|(d, _)| crate::inspection::sources(prj).iter().any(|s| s.device == *d)) else { return Err(tr_fmt!("Row {} not found", key)) };
             return crate::inspection::set_source(prj, device, field, value);
+        }
+    }
+    Ok(true)
+}
+
+/// The terminal column holds the key of a terminal (`3`, or `3@2` on a level set on its
+/// symbol): a new designation takes the jumper, the order and the level of the strip
+/// along ([`crate::strips::relabel`]), and a key with a level, or without one where the
+/// symbol had its own, sets the level of the symbol.
+fn set_terminal_key(prj: &mut Project, pi: usize, si: usize, value: &str) -> Result<bool, String> {
+    let s = &prj.pages[pi].symbols[si];
+    if s.terminal_key() == value {
+        return Ok(false);
+    }
+    let (label, level) = match value.rsplit_once('@') {
+        Some((base, n)) if !base.is_empty() && !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()) => (base, n.parse::<u8>().ok()),
+        _ => (value, None),
+    };
+    let (tag, own, before) = (s.tag.clone(), s.level.is_some(), (s.clone(), prj.strips.get(&s.tag).cloned()));
+    if label != s.label {
+        crate::strips::relabel(prj, &tag, pi, si, label);
+    }
+    if level.is_some() || own {
+        if let Err(e) = crate::strips::set_symbol_level(prj, &tag, pi, si, level.unwrap_or(1)) {
+            prj.pages[pi].symbols[si] = before.0;
+            match before.1 {
+                Some(d) => prj.strips.insert(tag, d),
+                None => prj.strips.remove(&tag),
+            };
+            return Err(e);
         }
     }
     Ok(true)

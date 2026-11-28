@@ -1649,6 +1649,7 @@ Terminal box	Caixa de bornes
 Terminal connection diagram	Diagrama de conexões de bornes
 Terminal data	Dados do borne
 Terminal description	Descrição do borne
+Terminal level	Nível do borne
 Terminal line-up	Alinhamento de bornes
 Terminal marker	Marcador de borne
 Terminal of the motor circuit	Borne do circuito do motor
@@ -2176,6 +2177,7 @@ yellow	amarelo
 {}: string {} of PV array {} reaches {} V at {} °C, more than the {} V {} takes	{}: a string {} do sistema fotovoltaico {} atinge {} V a {} °C, mais do que os {} V que {} suporta
 {}: string {} of PV array {}: {} has only {} MPP trackers	{}: string {} do sistema fotovoltaico {}: {} tem apenas {} rastreadores MPP
 {}: string {} of PV array {}: {} is no device with PV input data	{}: string {} do sistema fotovoltaico {}: {} não é um dispositivo com dados de entrada FV
+{}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: o borne {} já existe; um segundo símbolo nesse nível seria o mesmo borne
 {}: terminal {} is on level {}, but no terminal block is before it	{}: o borne {} está no nível {}, mas não há bloco de bornes antes dele
 {}: terminal {} uses {} levels, its part {} has {}	{}: o borne {} usa {} níveis, sua peça {} tem {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: os bornes {} estão a {} mm acima do piso, são necessários pelo menos {} mm

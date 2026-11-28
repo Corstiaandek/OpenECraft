@@ -1649,6 +1649,7 @@ Terminal box	Svorková skříňka
 Terminal connection diagram	Schéma připojení svorek
 Terminal data	Údaje svorky
 Terminal description	Popis svorky
+Terminal level	Patro svorky
 Terminal line-up	Řazení svorek
 Terminal marker	Štítek svorky
 Terminal of the motor circuit	Svorka obvodu motoru
@@ -2176,6 +2177,7 @@ yellow	žlutá
 {}: string {} of PV array {} reaches {} V at {} °C, more than the {} V {} takes	{}: string {} FV pole {} dosahuje {} V při {} °C, více než {} V, které snese {}
 {}: string {} of PV array {}: {} has only {} MPP trackers	{}: string {} FV pole {}: {} má jen {} MPP trackery
 {}: string {} of PV array {}: {} is no device with PV input data	{}: string {} FV pole {}: {} není zařízení s daty FV vstupu
+{}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: svorka {} už existuje; druhý symbol na tomto patře by byl tatáž svorka
 {}: terminal {} is on level {}, but no terminal block is before it	{}: svorka {} je na patře {}, ale před ní není žádný svorkový blok
 {}: terminal {} uses {} levels, its part {} has {}	{}: svorka {} používá {} pater, její artikl {} má {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: svorky {} jsou {} mm nad podlahou, vyžaduje se alespoň {} mm

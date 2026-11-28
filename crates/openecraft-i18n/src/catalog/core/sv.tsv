@@ -1649,6 +1649,7 @@ Terminal box	Kopplingslåda
 Terminal connection diagram	Plintanslutningsschema
 Terminal data	Plintdata
 Terminal description	Plintbeskrivning
+Terminal level	Plintvåning
 Terminal line-up	Plintuppställning
 Terminal marker	Plintmärkning
 Terminal of the motor circuit	Plint i motorkretsen
@@ -2176,6 +2177,7 @@ yellow	gul
 {}: string {} of PV array {} reaches {} V at {} °C, more than the {} V {} takes	{}: sträng {} i solcellsfält {} når {} V vid {} °C, mer än de {} V som {} tål
 {}: string {} of PV array {}: {} has only {} MPP trackers	{}: sträng {} i solcellsfält {}: {} har bara {} MPP-spårare
 {}: string {} of PV array {}: {} is no device with PV input data	{}: sträng {} i solcellsfält {}: {} är ingen enhet med PV-ingångsdata
+{}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: plint {} finns redan; en andra symbol på den våningen vore samma plint
 {}: terminal {} is on level {}, but no terminal block is before it	{}: plint {} ligger på våning {}, men det finns inget plintblock före den
 {}: terminal {} uses {} levels, its part {} has {}	{}: plint {} använder {} våningar, dess artikel {} har {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: plintarna {} ligger {} mm över golvet, minst {} mm krävs

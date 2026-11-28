@@ -1649,6 +1649,7 @@ Terminal box	Klemmenkast
 Terminal connection diagram	Klemaansluitschema
 Terminal data	Klemgegevens
 Terminal description	Klembeschrijving
+Terminal level	Klemetage
 Terminal line-up	Klemmenopstelling
 Terminal marker	Klemmarkering
 Terminal of the motor circuit	Klem van de motorstroomkring
@@ -2176,6 +2177,7 @@ yellow	geel
 {}: string {} of PV array {} reaches {} V at {} °C, more than the {} V {} takes	{}: string {} van PV-veld {} bereikt {} V bij {} °C, meer dan de {} V die {} verdraagt
 {}: string {} of PV array {}: {} has only {} MPP trackers	{}: string {} van PV-veld {}: {} heeft maar {} MPP-trackers
 {}: string {} of PV array {}: {} is no device with PV input data	{}: string {} van PV-veld {}: {} is geen apparaat met PV-ingangsgegevens
+{}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: klem {} bestaat al; een tweede symbool op die etage zou dezelfde klem zijn
 {}: terminal {} is on level {}, but no terminal block is before it	{}: klem {} ligt op etage {}, maar er staat geen klemblok voor
 {}: terminal {} uses {} levels, its part {} has {}	{}: klem {} gebruikt {} etages, het artikel {} ervan heeft er {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: klemmen {} liggen {} mm boven de vloer, minimaal {} mm vereist

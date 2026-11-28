@@ -126,12 +126,29 @@ fn a_jumper_follows_its_terminal_to_another_level() {
     let an = openecraft_core::analysis::Analysis::checked(s.project().unwrap());
     assert!(!an.issues.iter().any(|i| i.message().contains("which is not placed")));
 
-    // Another symbol still on the old level keeps the jumper there, and the moved one
-    // keeps it too.
+    // A level another symbol has already is refused.
+    assert!(run(&mut s, "set_terminal", json!({ "strip": "-X1", "terminal": "1", "id": ones[2], "level": 3 })).is_err());
+
+    // Terminal 1@2 drawn twice: the jumper belongs to the key and stays with the symbol
+    // that keeps it; the one moved to level 3 gets none, so no jumper bridges two levels.
+    let (mut s, ones) = three_ones(|prj| {
+        for t in strips::terminals(prj, "-X1").into_iter().filter(|t| t.label == "1").skip(1) {
+            prj.pages[t.page].symbols[t.sym].level = Some(2);
+        }
+        prj.strips.entry("-X1".into()).or_default().jumpers.insert("1@2".into(), 4);
+    });
     run(&mut s, "set_terminal", json!({ "strip": "-X1", "terminal": "1", "id": ones[2], "level": 3 })).unwrap();
-    run(&mut s, "set_terminal", json!({ "strip": "-X1", "terminal": "1", "id": ones[2], "level": 2 })).unwrap();
     let jumpers = s.project().unwrap().strips["-X1"].jumpers.clone();
-    assert_eq!((jumpers.get("1@3"), jumpers.get("1@2")), (Some(&4), Some(&4)));
+    assert_eq!(jumpers.into_iter().collect::<Vec<_>>(), [("1@2".to_string(), 4)]);
+}
+
+#[test]
+fn a_symbol_is_found_by_its_id_and_its_key() {
+    let (mut s, ones) = three_ones(|_| {});
+    run(&mut s, "set_terminal", json!({ "strip": "-X1", "terminal": "1", "id": ones[1], "level": 2 })).unwrap();
+    let strip = run(&mut s, "set_terminal", json!({ "strip": "-X1", "terminal": "1@2", "id": ones[1], "level": 3 })).unwrap();
+    let row = strip["terminals"].as_array().unwrap().iter().find(|t| t["id"] == ones[1]).unwrap().clone();
+    assert_eq!(row["key"], "1@3");
 }
 
 #[test]
@@ -146,9 +163,10 @@ fn a_symbol_goes_back_to_level_one_under_a_level_of_the_strip() {
     assert_eq!((row["level"].clone(), row["key"].clone()), (json!(1), json!("3")));
     assert!(strip["rail"].as_array().unwrap().iter().any(|e| e["terminals"] == json!(["3"])), "a block of its own");
     // Without a level of the strip, level 1 leaves nothing on the symbol.
-    let (mut s, ones) = three_ones(|_| {});
-    run(&mut s, "set_terminal", json!({ "strip": "-X1", "terminal": "1", "id": ones[1], "level": 2 })).unwrap();
-    run(&mut s, "set_terminal", json!({ "strip": "-X1", "terminal": "1", "id": ones[1], "level": 1 })).unwrap();
+    let (mut s, _) = three_ones(|_| {});
+    let two = strips::terminals(s.project().unwrap(), "-X1").into_iter().find(|t| t.label == "2").unwrap();
+    run(&mut s, "set_terminal", json!({ "strip": "-X1", "terminal": "2", "id": two.id, "level": 2 })).unwrap();
+    run(&mut s, "set_terminal", json!({ "strip": "-X1", "terminal": "2", "id": two.id, "level": 1 })).unwrap();
     let prj = s.project().unwrap();
     assert!(prj.pages.iter().flat_map(|p| &p.symbols).all(|x| x.level.is_none()));
 }

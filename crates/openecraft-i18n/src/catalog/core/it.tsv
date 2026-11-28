@@ -1649,6 +1649,7 @@ Terminal box	Cassetta morsetti
 Terminal connection diagram	Schema di collegamento morsetti
 Terminal data	Dati del morsetto
 Terminal description	Descrizione del morsetto
+Terminal level	Livello del morsetto
 Terminal line-up	Disposizione morsetti
 Terminal marker	Marcatore morsetto
 Terminal of the motor circuit	Morsetto del circuito motore
@@ -2176,6 +2177,7 @@ yellow	giallo
 {}: string {} of PV array {} reaches {} V at {} °C, more than the {} V {} takes	{}: la stringa {} del campo fotovoltaico {} raggiunge {} V a {} °C, più dei {} V che {} sopporta
 {}: string {} of PV array {}: {} has only {} MPP trackers	{}: stringa {} del campo fotovoltaico {}: {} ha solo {} inseguitori MPP
 {}: string {} of PV array {}: {} is no device with PV input data	{}: stringa {} del campo fotovoltaico {}: {} non è un dispositivo con dati di ingresso FV
+{}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: il morsetto {} esiste già; un secondo simbolo su quel livello sarebbe lo stesso morsetto
 {}: terminal {} is on level {}, but no terminal block is before it	{}: il morsetto {} è sul livello {}, ma prima di esso non c'è alcun blocco morsetti
 {}: terminal {} uses {} levels, its part {} has {}	{}: il morsetto {} usa {} livelli, il suo articolo {} ne ha {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: i morsetti {} sono a {} mm dal pavimento, sono richiesti almeno {} mm

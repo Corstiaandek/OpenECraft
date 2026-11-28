@@ -1649,6 +1649,7 @@ Terminal box	Riviliitinkotelo
 Terminal connection diagram	Riviliittimen liitäntäkaavio
 Terminal data	Riviliittimen tiedot
 Terminal description	Riviliittimen kuvaus
+Terminal level	Riviliittimen kerros
 Terminal line-up	Riviliitinjärjestys
 Terminal marker	Riviliitinmerkki
 Terminal of the motor circuit	Moottoripiirin riviliitin
@@ -2176,6 +2177,7 @@ yellow	keltainen
 {}: string {} of PV array {} reaches {} V at {} °C, more than the {} V {} takes	{0}: aurinkopaneelikentän {2} merkkijono {1} saavuttaa {4} °C:ssa {3} V, enemmän kuin laitteen {6} kestämät {5} V
 {}: string {} of PV array {}: {} has only {} MPP trackers	{0}: aurinkopaneelikentän {2} merkkijono {1}: laitteessa {3} on vain {4} MPP-seurainta
 {}: string {} of PV array {}: {} is no device with PV input data	{0}: aurinkopaneelikentän {2} merkkijono {1}: {3} ei ole laite, jolla on aurinkosähkötulon tiedot
+{}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: riviliitin {} on jo olemassa; toinen symboli tässä kerroksessa olisi sama riviliitin
 {}: terminal {} is on level {}, but no terminal block is before it	{}: riviliitin {} on kerroksessa {}, mutta sitä ennen ei ole riviliitinlohkoa
 {}: terminal {} uses {} levels, its part {} has {}	{}: riviliitin {} käyttää {} kerrosta, sen osassa {} on {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: riviliittimet {} ovat {} mm lattian yläpuolella, vähintään {} mm vaaditaan

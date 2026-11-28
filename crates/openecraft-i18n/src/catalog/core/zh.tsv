@@ -1618,6 +1618,7 @@ Terminal box	端子箱
 Terminal connection diagram	端子连接图
 Terminal data	端子数据
 Terminal description	端子描述
+Terminal level	端子的层
 Terminal line-up	端子排列图
 Terminal marker	端子标记
 Terminal of the motor circuit	电机电路的端子
@@ -2132,6 +2133,7 @@ yellow	黄色
 {}: string {} of PV array {} reaches {} V at {} °C, more than the {} V {} takes	{0}：光伏阵列 {2} 的组串 {1} 在 {4} °C 时达到 {3} V，超过 {6} 允许的 {5} V
 {}: string {} of PV array {}: {} has only {} MPP trackers	{0}：光伏阵列 {2} 的组串 {1}：{3} 只有 {4} 个 MPP 跟踪器
 {}: string {} of PV array {}: {} is no device with PV input data	{0}：光伏阵列 {2} 的组串 {1}：{3} 不是带光伏输入数据的设备
+{}: terminal {} exists already; a second symbol on that level would be the same terminal	{}：端子 {} 已存在；该层上的第二个符号将是同一个端子
 {}: terminal {} is on level {}, but no terminal block is before it	{}：端子 {} 位于第 {} 层，但其前面没有端子块
 {}: terminal {} uses {} levels, its part {} has {}	{}：端子 {} 使用 {} 层，其部件 {} 有 {} 层
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}：端子 {} 离地 {} mm，至少需要 {} mm

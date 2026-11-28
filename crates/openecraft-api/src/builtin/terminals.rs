@@ -46,7 +46,7 @@ pub static COMMANDS: &[Spec] = &[
         params: &[
             STRIP,
             param("terminal", Kind::Str, tr_const!("Terminal designation, or the key of a terminal on a level set on its symbol (3@2)")),
-            optional("id", Kind::Int, tr_const!("Id of one terminal symbol (see get_strip): its level and jumper then belong to that symbol alone, so terminals with the same designation on several levels can differ")),
+            optional("id", Kind::Int, tr_const!("Id of one terminal symbol (see get_strip): its level is set on that symbol alone, so terminals with the same designation on several levels can differ; a jumper belongs to the key of the terminal (designation@level)")),
             optional("level", Kind::Int, tr_const!("Level of a multi-level terminal (1 = bottom); upper levels sit on the block of the terminal before")),
             optional("jumper", Kind::Int, tr_const!("Jumper number (terminals with the same number are bridged); 0 removes it")),
         ],
@@ -149,35 +149,31 @@ fn set_terminal(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let terminal = a.req("terminal").trim().to_string();
     let id = a.int("id").map(|v| v as u64);
     let list = strips::terminals(prj, &strip);
-    let found = list.iter().find(|t| match id {
-        Some(id) => t.id == id && t.label == terminal,
-        None => t.label == terminal || t.key == terminal,
-    });
+    let found = list.iter().find(|t| id.is_none_or(|id| t.id == id) && (t.label == terminal || t.key == terminal));
     let Some(found) = found.cloned() else {
         return Err(tr_fmt!("No terminal {} on strip {}", terminal, strip));
     };
     let (level, jumper) = (int_in(a, "level", 1, 9)?, int_in(a, "jumper", 0, u32::MAX.into())?);
-    // The symbol given by its id, or all symbols of a key `designation@level`: their
-    // level is their own, and jumpers know them by their key.
-    let symbols: Vec<(usize, usize)> = match id {
-        Some(_) => vec![(found.page, found.sym)],
-        None if found.key == terminal && found.key != found.label => list.iter().filter(|t| t.key == terminal).map(|t| (t.page, t.sym)).collect(),
-        None => Vec::new(),
-    };
+    // The level of the symbol given by its id, or of all symbols of a key
+    // `designation@level`, is their own; otherwise that of the designation. Jumpers
+    // belong to the key of the terminal.
+    let by_key = id.is_none() && found.key == terminal && found.key != found.label;
     panel::refitting(prj, &strip, |prj| {
         if let Some(l) = level {
-            if symbols.is_empty() {
+            if id.is_some() {
+                strips::set_symbol_level(prj, &strip, found.page, found.sym, l as u8)?;
+            } else if by_key {
+                strips::set_key_level(prj, &strip, &terminal, l as u8)?;
+            } else {
                 strips::set_designation_level(prj, &strip, &terminal, l as u8);
             }
-            for &(page, sym) in &symbols {
-                strips::set_symbol_level(prj, &strip, page, sym, l as u8);
-            }
         }
-        let key = if symbols.is_empty() { terminal.clone() } else { prj.pages[found.page].symbols[found.sym].terminal_key() };
+        let key = if id.is_some() || by_key { prj.pages[found.page].symbols[found.sym].terminal_key() } else { terminal.clone() };
         if let Some(j) = jumper {
             strips::set_jumper(prj, &strip, &key, j as u32);
         }
-    });
+        Ok::<(), String>(())
+    })?;
     get_strip(prj, a)
 }
 

@@ -1649,6 +1649,7 @@ Terminal box	Skrzynka zaciskowa
 Terminal connection diagram	Schemat podłączeń zacisków
 Terminal data	Dane zacisku
 Terminal description	Opis zacisku
+Terminal level	Piętro zacisku
 Terminal line-up	Rozmieszczenie zacisków
 Terminal marker	Oznacznik zacisku
 Terminal of the motor circuit	Zacisk obwodu silnika
@@ -2176,6 +2177,7 @@ yellow	żółty
 {}: string {} of PV array {} reaches {} V at {} °C, more than the {} V {} takes	{}: łańcuch {} instalacji PV {} osiąga {} V przy {} °C, więcej niż {} V, które przyjmuje {}
 {}: string {} of PV array {}: {} has only {} MPP trackers	{}: łańcuch {} instalacji PV {}: {} ma tylko {} trackery MPP
 {}: string {} of PV array {}: {} is no device with PV input data	{}: łańcuch {} instalacji PV {}: {} nie jest urządzeniem z danymi wejścia PV
+{}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: zacisk {} już istnieje; drugi symbol na tym piętrze byłby tym samym zaciskiem
 {}: terminal {} is on level {}, but no terminal block is before it	{}: zacisk {} znajduje się na piętrze {}, ale przed nim nie ma bloku zacisków
 {}: terminal {} uses {} levels, its part {} has {}	{}: zacisk {} wykorzystuje {} pięter, jego artykuł {} ma {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: zaciski {} znajdują się {} mm nad podłogą, wymagane co najmniej {} mm

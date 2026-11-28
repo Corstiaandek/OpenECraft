@@ -1649,6 +1649,7 @@ Terminal box	Kapocsdoboz
 Terminal connection diagram	Sorkapocs-bekötési terv
 Terminal data	Sorkapocsadatok
 Terminal description	Sorkapocsleírás
+Terminal level	Sorkapocs szintje
 Terminal line-up	Sorkapocs-sorrend
 Terminal marker	Sorkapocsjelölő
 Terminal of the motor circuit	A motoráramkör sorkapcsa
@@ -2176,6 +2177,7 @@ yellow	sárga
 {}: string {} of PV array {} reaches {} V at {} °C, more than the {} V {} takes	{0}: a(z) {2} PV-mező {1} stringje {4} °C-on {3} V-ot ér el, többet a(z) {6} által elviselt {5} V-nál
 {}: string {} of PV array {}: {} has only {} MPP trackers	{0}: a(z) {2} PV-mező {1} stringje: a(z) {3} csak {4} MPP-követővel rendelkezik
 {}: string {} of PV array {}: {} is no device with PV input data	{0}: a(z) {2} PV-mező {1} stringje: a(z) {3} nem PV-bemeneti adatokkal rendelkező eszköz
+{}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: a(z) {} sorkapocs már létezik; egy második szimbólum ezen a szinten ugyanaz a sorkapocs lenne
 {}: terminal {} is on level {}, but no terminal block is before it	{}: a(z) {} sorkapocs a(z) {}. szinten van, de nincs előtte sorkapocsblokk
 {}: terminal {} uses {} levels, its part {} has {}	{}: a(z) {} sorkapocs {} szintet használ, a(z) {} alkatrésze {} szintes
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: a(z) {} sorkapcsok {} mm-rel vannak a padló felett, legalább {} mm szükséges

@@ -187,3 +187,11 @@ fn changes_after_the_approval_need_a_new_submission() {
     decide(&mut prj, 1, "Anna", "", true, "").unwrap();
     release(&mut prj, 1, true).unwrap();
 }
+
+#[test]
+fn a_new_level_of_a_terminal_is_a_change() {
+    let o = SymbolInst { sym: "term".into(), tag: "-X1".into(), label: "1".into(), ..Default::default() };
+    let n = SymbolInst { level: Some(2), ..o.clone() };
+    let d = symbol_details(&o, &n);
+    assert_eq!(d.iter().map(|d| (d.field, d.old.as_str(), d.new.as_str())).collect::<Vec<_>>(), [("Terminal level", "", "2")]);
+}

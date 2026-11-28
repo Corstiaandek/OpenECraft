@@ -1649,6 +1649,7 @@ Terminal box	Клеммная коробка
 Terminal connection diagram	Схема подключения клемм
 Terminal data	Данные клеммы
 Terminal description	Описание клеммы
+Terminal level	Ярус клеммы
 Terminal line-up	Расположение клемм
 Terminal marker	Маркировка клеммы
 Terminal of the motor circuit	Клемма цепи двигателя
@@ -2176,6 +2177,7 @@ yellow	жёлтый
 {}: string {} of PV array {} reaches {} V at {} °C, more than the {} V {} takes	{}: цепочка {} фотоэлектрического поля {} достигает {} В при {} °C, больше {} В, допустимых для {}
 {}: string {} of PV array {}: {} has only {} MPP trackers	{}: цепочка {} фотоэлектрического поля {}: у {} только {} MPP-трекера
 {}: string {} of PV array {}: {} is no device with PV input data	{}: цепочка {} фотоэлектрического поля {}: {} не является устройством с данными входа ФЭ
+{}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: клемма {} уже есть; второй символ на этом ярусе был бы той же клеммой
 {}: terminal {} is on level {}, but no terminal block is before it	{}: клемма {} находится на ярусе {}, но перед ней нет клеммного блока
 {}: terminal {} uses {} levels, its part {} has {}	{}: клемма {} занимает ярусов: {}, а у её изделия {}: {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: клеммы {} находятся на высоте {} мм над полом, требуется не менее {} мм

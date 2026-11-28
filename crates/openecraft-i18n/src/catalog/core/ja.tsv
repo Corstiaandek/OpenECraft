@@ -1620,6 +1620,7 @@ Terminal box	端子箱
 Terminal connection diagram	端子接続図
 Terminal data	端子データ
 Terminal description	端子の説明
+Terminal level	端子の段
 Terminal line-up	端子配列
 Terminal marker	端子マーカー
 Terminal of the motor circuit	モーター回路の端子
@@ -2134,6 +2135,7 @@ yellow	黄
 {}: string {} of PV array {} reaches {} V at {} °C, more than the {} V {} takes	{0}：PVアレイ {2} のストリング {1} は {4} °C で {3} V に達し、{6} の許容値 {5} V を超えます
 {}: string {} of PV array {}: {} has only {} MPP trackers	{0}：PVアレイ {2} のストリング {1}：{3} のMPPトラッカーは {4} 個だけです
 {}: string {} of PV array {}: {} is no device with PV input data	{0}：PVアレイ {2} のストリング {1}：{3} はPV入力データのある機器ではありません
+{}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: 端子 {} はすでにあります。その段の2つ目の記号は同じ端子になります
 {}: terminal {} is on level {}, but no terminal block is before it	{}: 端子 {} は {} 段目にありますが、その前に端子ブロックがありません
 {}: terminal {} uses {} levels, its part {} has {}	{}: 端子 {} は {} 段を使用していますが、その部品 {} は {} 段です
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: 端子 {} は床面から {} mm です。{} mm 以上必要です

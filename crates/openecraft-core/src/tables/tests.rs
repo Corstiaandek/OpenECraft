@@ -235,3 +235,27 @@ fn inspection_data_is_entered_in_the_table() {
     assert_eq!(apply_csv(&mut prj, &nl, &open, TableKind::InspectionData, &csv).unwrap(), (1, vec![]));
     assert_eq!(prj.inspection.header.client, "ACME Ltd");
 }
+
+#[test]
+fn the_terminal_table_shows_and_edits_the_key() {
+    let mut prj = demo_project();
+    let t = crate::strips::terminals(&prj, "-X1")[0].clone();
+    let mut upper = prj.pages[t.page].symbols[t.sym].clone();
+    upper.id = prj.new_id();
+    upper.level = Some(2);
+    let id = upper.id;
+    prj.pages[t.page].symbols.push(upper);
+    prj.strips.entry("-X1".into()).or_default().jumpers.insert("1@2".into(), 3);
+    let row = table(&prj, TableKind::Terminals).into_iter().find(|r| r.key == id.to_string()).unwrap();
+    assert_eq!(row.cells[1], "1@2");
+    // A new designation takes the jumper along; a key with a level sets the level.
+    let (_, open) = nets(&prj);
+    assert!(set_cell(&mut prj, &open, TableKind::Terminals, &id.to_string(), 1, "7@3").unwrap());
+    let s = prj.pages.iter().flat_map(|p| &p.symbols).find(|s| s.id == id).unwrap();
+    assert_eq!((s.label.as_str(), s.level), ("7", Some(3)));
+    assert_eq!(prj.strips["-X1"].jumpers.iter().map(|(k, j)| (k.as_str(), *j)).collect::<Vec<_>>(), [("7@3", 3)]);
+    // The key of another terminal is refused and changes nothing.
+    let before = prj.clone();
+    let err = set_cell(&mut prj, &open, TableKind::Terminals, &id.to_string(), 1, "1");
+    assert!(err.is_err() && prj == before, "{err:?}");
+}

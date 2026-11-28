@@ -915,6 +915,8 @@ pub fn paste(prj: &mut Project, page_i: usize, clip: &Clip, at: P) -> BTreeSet<u
         prj.pages[page_i].structure_boxes.push(x);
     }
     let mut symbols_out = Vec::new();
+    // New designations of the copied terminals: all levels of one block take one number.
+    let mut terminal_numbers: HashMap<(String, String), String> = HashMap::new();
     for s in &clip.symbols {
         let mut s = s.clone();
         let (base, factor) = crate::symlib::scale_of(&s.sym);
@@ -946,7 +948,8 @@ pub fn paste(prj: &mut Project, page_i: usize, clip: &Clip, at: P) -> BTreeSet<u
                     }
                 }
                 Func::Terminal if s.label.chars().all(|c| c.is_ascii_digit()) => {
-                    s.label = next_terminal(prj, &s.tag);
+                    let new = terminal_numbers.entry((s.tag.clone(), s.label.clone())).or_insert_with(|| next_terminal(prj, &s.tag));
+                    s.label = new.clone();
                 }
                 Func::Plug(kind) if s.label.chars().all(|c| c.is_ascii_digit()) => {
                     s.label = next_plug_pin(prj, &s.tag, kind);
