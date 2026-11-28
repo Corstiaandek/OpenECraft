@@ -83,7 +83,7 @@ pub(super) fn terminal_connections(prj: &Project, conns: &[Connection]) -> Table
         for term in crate::strips::terminals(prj, &strip) {
             let pin = |pin| PinRef { page: term.page, sym: term.sym, pin };
             let sides = [(pin(0), tr("External")), (pin(1), tr("Internal"))];
-            push_point(&mut t, prj, conns, vec![strip.clone(), term.label.clone()], &sides);
+            push_point(&mut t, prj, conns, vec![strip.clone(), term.key.clone()], &sides);
         }
     }
     t

@@ -66,3 +66,35 @@ fn terminals_with_one_designation_get_their_level_by_symbol() {
     let prj = s.project().unwrap().clone();
     assert_eq!(prj.pages[first.page].symbols.iter().find(|x| x.id == second).unwrap().level, Some(2));
 }
+
+#[test]
+fn a_placed_strip_follows_the_blocks_of_its_levels() {
+    // Terminal 1 drawn three times, the placed strip as long as its six blocks.
+    let mut prj = openecraft_core::sample::demo_project();
+    let first = strips::terminals(&prj, "-X1")[0].clone();
+    for dx in [200.0, 240.0] {
+        let id = prj.new_id();
+        let mut sym = prj.pages[first.page].symbols[first.sym].clone();
+        sym.id = id;
+        sym.pos.x += dx;
+        prj.pages[first.page].symbols.push(sym);
+    }
+    let six = strips::strip_length(&prj, "-X1");
+    let (ei, item) = prj.layout.find_device("-X1").map(|(e, it)| (e, it.id)).unwrap();
+    prj.layout.enclosures[ei].items.iter_mut().find(|i| i.id == item).unwrap().w = six;
+    let ones: Vec<u64> = strips::terminals(&prj, "-X1").into_iter().filter(|t| t.label == "1").map(|t| t.id).collect();
+    let mut s = with_project(prj);
+
+    // Levels 2 and 3 for the copies: four blocks, and the strip two terminals shorter.
+    run(&mut s, "set_terminal", json!({ "strip": "-X1", "terminal": "1", "id": ones[1], "level": 2 })).unwrap();
+    run(&mut s, "set_terminal", json!({ "strip": "-X1", "terminal": "1", "id": ones[2], "level": 3 })).unwrap();
+    let four = strips::strip_length(s.project().unwrap(), "-X1");
+    assert!((six - four - 2.0 * 5.2).abs() < 0.01, "{six} {four}");
+    let placed = run(&mut s, "get_panel_points", json!({ "id": item })).unwrap();
+    let points = placed[0]["points"].as_array().unwrap();
+    let x = |t: &str| points.iter().find(|p| p["terminal"] == t && p["pin"] == "1").and_then(|p| p["pos"][0].as_f64()).unwrap();
+    // Each block keeps the width of its part.
+    assert!((x("2") - x("1") - 5.2).abs() < 0.01, "{} {}", x("1"), x("2"));
+    let prj = s.project().unwrap();
+    assert!((prj.layout.enclosures[ei].item(item).unwrap().w - four).abs() < 0.01);
+}

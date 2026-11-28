@@ -77,19 +77,23 @@ pub fn renumber(prj: &mut Project, strip: &str) -> usize {
     let mut n = 0;
     let mut changed = 0;
     let mut renamed = Vec::new();
-    let mut last = String::new();
+    // Designation before and after of the terminal before.
+    let mut last: Option<(&str, String)> = None;
     for t in &list {
         if !t.label.chars().all(|c| c.is_ascii_digit()) {
             continue;
         }
-        // A terminal on an upper level set on its symbol has the designation of the one below.
-        let new = if t.key != t.label && !last.is_empty() {
-            last.clone()
-        } else {
-            n += 1;
-            n.to_string()
+        // A terminal on an upper level set on its symbol stays on the block of its
+        // designation: it takes the new designation of the terminal before if that had
+        // the same one, else it starts a block with a number of its own.
+        let new = match &last {
+            Some((old, new)) if t.key != t.label && *old == t.label => new.clone(),
+            _ => {
+                n += 1;
+                n.to_string()
+            }
         };
-        last = new.clone();
+        last = Some((t.label.as_str(), new.clone()));
         if t.label != new {
             renamed.push((t.label.clone(), new.clone()));
             prj.pages[t.page].symbols[t.sym].label = new;
@@ -307,6 +311,11 @@ pub fn strip_layout(prj: &Project, strip: &str) -> Vec<Element> {
     out
 }
 
+/// Length of a strip on the rail (mm): the widths of its [`strip_layout`].
+pub fn strip_length(prj: &Project, strip: &str) -> f32 {
+    strip_layout(prj, strip).iter().map(|e| e.width).sum()
+}
+
 /// Terminals and spare terminals of a strip with their parts.
 fn terminal_elements(prj: &Project, strip: &str) -> Vec<Element> {
     let element = |kind, pe, number:Option<&str>| {
@@ -320,13 +329,27 @@ fn terminal_elements(prj: &Project, strip: &str) -> Vec<Element> {
         let pe = prj.pages[t.page].symbols[t.sym].sym == PE_SYMBOL;
         max = max.max(t.label.parse().unwrap_or(0));
         let lv = t.level;
-        // Upper levels sit on the block of the terminal before them.
-        if let (true, Some(last)) = (lv > 1, out.last_mut().filter(|e| matches!(e.kind, ElementKind::Terminal(_)))) {
+        // A level set on the symbol keeps the terminal on the block of its designation,
+        // which it starts if no terminal of the designation came before (one designation,
+        // one block, whichever of its levels are drawn). A level of the strip
+        // (`StripData::levels`) puts the terminal on the block of the terminal before it.
+        let on_symbol = t.key != t.label;
+        let joins = |e: &&mut Element| match &e.kind {
+            ElementKind::Terminal(own) => !on_symbol || *own == t.label,
+            _ => false,
+        };
+        if let (true, Some(last)) = (lv > 1, out.last_mut().filter(joins)) {
             last.levels.push((lv, t.key));
             continue;
         }
         let symbol=&prj.pages[t.page].symbols[t.sym];
         let number=symbol.values.contains_key("function.part_number").then(||symbol.selected_part_number(prj)).flatten();
+        if on_symbol {
+            let mut block = element(ElementKind::Terminal(t.label.clone()), pe, number);
+            block.levels.push((lv, t.key));
+            out.push(block);
+            continue;
+        }
         out.push(element(ElementKind::Terminal(t.key), pe,number));
     }
     let spares = prj.strips.get(strip).map(|d| d.spares).unwrap_or(0);

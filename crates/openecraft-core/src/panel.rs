@@ -1415,6 +1415,43 @@ pub fn device_size(prj: &Project, tag: &str) -> Option<DeviceSize> {
     Some(DeviceSize { tag: tag.into(), part: main.number.clone(), w, h: mh, d: strip_depth(&parts), from_part: true })
 }
 
+/// Terminal strips placed whole whose length along the rail is `old` (mm, the length
+/// of their strip layout before a change) take the length of the layout now, so that
+/// the blocks keep their width when levels, spare terminals or the order change the
+/// number of blocks. The start of the strip stays (or its anchor, if it has one);
+/// strips made longer or shorter by hand keep their length. Returns how many changed.
+pub fn refit_strip(prj: &mut Project, tag: &str, old: f32) -> usize {
+    let new = crate::strips::strip_length(prj, tag);
+    if new <= 0.0 || (new - old).abs() < 0.01 {
+        return 0;
+    }
+    let mut fits = Vec::new();
+    for (ei, e) in prj.layout.enclosures.iter().enumerate() {
+        for (k, it) in e.items.iter().enumerate() {
+            let whole = it.kind == ItemKind::Device && it.tag == tag && !it.single_part && it.terminal.is_empty();
+            if !whole || part_by_number(prj, &it.part).is_none_or(|p| !is_strip_part(p)) {
+                continue;
+            }
+            let rotated = device_rotation(prj, it).is_quarter();
+            if ((if rotated { it.h } else { it.w }) - old).abs() < 0.05 {
+                fits.push((ei, k, rotated));
+            }
+        }
+    }
+    for &(ei, k, rotated) in &fits {
+        let e = &mut prj.layout.enclosures[ei];
+        let mut it = e.items[k].clone();
+        if rotated {
+            it.h = new;
+        } else {
+            it.w = new;
+        }
+        apply_one_anchor(e, &mut it);
+        e.items[k] = it;
+    }
+    fits.len()
+}
+
 /// The main part of a terminal strip: all its functions are terminals.
 pub(crate) fn is_strip_part(main: &crate::parts::Part) -> bool {
     !main.functions.is_empty() && main.functions.iter().all(|f| f.kind == FnKind::Terminal)

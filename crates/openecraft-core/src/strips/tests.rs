@@ -434,3 +434,148 @@ fn the_level_of_a_symbol_is_saved_and_older_projects_are_unchanged() {
     let plain = demo_project();
     assert!(!plain.to_json().contains("\"level\""), "nothing stored without levels");
 }
+
+/// Gives the symbol of terminal `label` of -X1 the level `level` and adds copies of it
+/// on the levels `more`.
+fn on_levels(prj: &mut Project, label: &str, level: Option<u8>, more: &[u8]) {
+    let t = terminals(prj, "-X1").into_iter().find(|t| t.label == label).unwrap();
+    prj.pages[t.page].symbols[t.sym].level = level;
+    for (k, &l) in more.iter().enumerate() {
+        let id = prj.new_id();
+        let mut sym = prj.pages[t.page].symbols[t.sym].clone();
+        sym.id = id;
+        sym.pos.x += 200.0 + 40.0 * k as f32;
+        sym.level = Some(l).filter(|l| *l > 1);
+        prj.pages[t.page].symbols.push(sym);
+    }
+}
+
+fn blocks(prj: &Project) -> Vec<Vec<String>> {
+    strip_layout(prj, "-X1")
+        .iter()
+        .filter(|e| matches!(e.kind, ElementKind::Terminal(_)))
+        .map(|e| e.designations().into_iter().map(String::from).collect())
+        .collect()
+}
+
+#[test]
+fn a_designation_drawn_only_on_upper_levels_is_a_block_of_its_own() {
+    // Terminal 2 is drawn on levels 2 and 3 only: it stays one block of its own instead
+    // of joining the block of terminal 1 before it.
+    let mut prj = demo_project();
+    on_levels(&mut prj, "2", Some(2), &[3]);
+    assert_eq!(blocks(&prj), [vec!["1"], vec!["2", "2@2", "2@3"], vec!["3"], vec!["PE"]]);
+    let layout = strip_layout(&prj, "-X1");
+    let two = layout.iter().find(|e| e.kind == ElementKind::Terminal("2".into())).unwrap();
+    assert_eq!((two.at_level(2), two.at_level(3)), (Some("2@2"), Some("2@3")));
+    assert!(!level_problems(&prj, "-X1").iter().any(|p| p.contains("no terminal block is before it")));
+    // The terminal diagram lists the two drawn levels, not the empty level 1.
+    let an = crate::analysis::Analysis::checked(&prj);
+    let report = an.report(&prj, ReportKind::TerminalDiagram).unwrap();
+    let shown: Vec<String> = report.rows.iter().filter(|r| r[0] == "-X1" && !r[1].starts_with("End ")).map(|r| r[1].clone()).collect();
+    assert_eq!(shown, ["1", "2@2", "2@3", "3", "PE"]);
+
+    // Levels of the strip (one designation per level) still join the block before.
+    let mut legacy = demo_project();
+    legacy.strips.entry("-X1".into()).or_default().levels.insert("3".into(), 2);
+    on_levels(&mut legacy, "1", None, &[2]);
+    assert_eq!(blocks(&legacy), [vec!["1", "1@2"], vec!["2", "3"], vec!["PE"]]);
+}
+
+#[test]
+fn renumbering_keeps_each_designation_on_its_block() {
+    let mut prj = demo_project();
+    // Designations 4, 6 (levels 2 and 3 only) and 9: renumbered 1, 2, 3.
+    for (old, new) in [("1", "4"), ("2", "6"), ("3", "9")] {
+        let t = terminals(&prj, "-X1").into_iter().find(|t| t.label == old).unwrap();
+        prj.pages[t.page].symbols[t.sym].label = new.into();
+    }
+    on_levels(&mut prj, "6", Some(2), &[3]);
+    let data = prj.strips.entry("-X1".into()).or_default();
+    data.jumpers.insert("6@2".into(), 3);
+    data.jumpers.insert("6@3".into(), 3);
+    renumber(&mut prj, "-X1");
+    let keys: Vec<String> = terminals(&prj, "-X1").into_iter().map(|t| t.key).collect();
+    assert_eq!(keys, ["1", "2@2", "2@3", "3", "PE"]);
+    assert_eq!(blocks(&prj), [vec!["1"], vec!["2", "2@2", "2@3"], vec!["3"], vec!["PE"]]);
+    let jumpers = &prj.strips["-X1"].jumpers;
+    assert_eq!((jumpers.get("2@2"), jumpers.get("2@3")), (Some(&3), Some(&3)));
+}
+
+#[test]
+fn jumpers_on_one_level_across_blocks() {
+    // A plug-in jumper on level 2 of the blocks 1 and 2 bridges those two terminals only.
+    let mut prj = stacked();
+    on_levels(&mut prj, "2", None, &[2]);
+    let data = prj.strips.entry("-X1".into()).or_default();
+    data.jumpers.insert("1@2".into(), 8);
+    data.jumpers.insert("2@2".into(), 8);
+    let j = strip_jumpers(&prj, "-X1").into_iter().find(|j| j.number == 8).unwrap();
+    assert_eq!((j.level, j.span.clone(), j.broken.clone()), (2, vec!["1@2".to_string(), "2@2".to_string()], Vec::<String>::new()));
+    assert_ne!(j.problem, Some(JumperProblem::DifferentLevels));
+    let nl = Netlist::build(&prj, true);
+    let id = |key: &str| terminals(&prj, "-X1").into_iter().find(|t| t.key == key).unwrap().id;
+    assert_eq!(nl.pin_net[&(id("1@2"), 0)], nl.pin_net[&(id("2@2"), 0)]);
+    assert_ne!(nl.pin_net[&(id("1"), 0)], nl.pin_net[&(id("2"), 0)]);
+    // The check knows the terminals by their level: no jumper on a missing terminal.
+    let an = crate::analysis::Analysis::checked(&prj);
+    let messages: Vec<String> = an.issues.iter().map(|i| i.message()).collect();
+    assert!(!messages.iter().any(|m| m.contains("which is not placed")), "{messages:?}");
+}
+
+#[test]
+fn connection_lists_name_the_levels() {
+    let prj = stacked();
+    let an = crate::analysis::Analysis::checked(&prj);
+    let report = an.report(&prj, ReportKind::TerminalConnections).unwrap();
+    let names: Vec<String> = report.rows.iter().filter(|r| r[0] == "-X1").map(|r| r[1].clone()).collect();
+    for key in ["1", "1@2", "1@3"] {
+        assert!(names.iter().any(|n| n == key), "{key} in {names:?}");
+    }
+}
+
+#[test]
+fn older_projects_load_and_lay_out_as_before() {
+    // A project file without any level: the strip, its blocks and its cells in the
+    // panel layout are those of the project it was saved from.
+    let prj = demo_project();
+    let json = prj.to_json();
+    assert!(!json.contains("\"level\""));
+    let loaded = Project::from_json(&json).unwrap();
+    assert_eq!(strip_layout(&loaded, "-X1"), strip_layout(&prj, "-X1"));
+    assert_eq!(terminals(&loaded, "-X1").iter().map(|t| t.key.clone()).collect::<Vec<_>>(), ["1", "2", "3", "PE"]);
+    let (_, a) = prj.layout.find_device("-X1").unwrap();
+    let (_, b) = loaded.layout.find_device("-X1").unwrap();
+    assert_eq!((a.w, a.h), (b.w, b.h));
+    assert_eq!(crate::panel::strip_cells(&loaded, b), crate::panel::strip_cells(&prj, a));
+    assert_eq!(crate::panel::device_points(&loaded, b), crate::panel::device_points(&prj, a));
+}
+
+#[test]
+fn placed_strips_take_the_length_of_their_blocks() {
+    // Terminal 1 drawn three times on level 1: six blocks, and the placed strip as long.
+    let mut prj = demo_project();
+    on_levels(&mut prj, "1", None, &[1, 1]);
+    let six = strip_length(&prj, "-X1");
+    let (ei, id) = prj.layout.find_device("-X1").map(|(e, it)| (e, it.id)).unwrap();
+    let item = |prj: &Project| prj.layout.enclosures[ei].item(id).unwrap().clone();
+    let (x0, w0) = (item(&prj).x, item(&prj).w);
+    prj.layout.enclosures[ei].items.iter_mut().find(|i| i.id == id).unwrap().w = six;
+    // Levels 2 and 3 for the copies: four blocks, two terminal widths shorter.
+    let ones: Vec<Terminal> = terminals(&prj, "-X1").into_iter().filter(|t| t.label == "1").collect();
+    prj.pages[ones[1].page].symbols[ones[1].sym].level = Some(2);
+    prj.pages[ones[2].page].symbols[ones[2].sym].level = Some(3);
+    let four = strip_length(&prj, "-X1");
+    assert!((six - four - 2.0 * 5.2).abs() < 0.01, "{six} {four}");
+    assert_eq!(crate::panel::refit_strip(&mut prj, "-X1", six), 1);
+    let it = item(&prj);
+    assert!((it.w - four).abs() < 0.01 && (it.x - x0).abs() < 0.01, "{} {}", it.w, it.x);
+    // Every block keeps its width: the points of terminals 1 and 2 are a terminal apart.
+    let points = crate::panel::device_points(&prj, &it);
+    let x = |t: &str| points.iter().find(|p| p.terminal == t && p.pin == "1").map(|p| p.pos[0]).unwrap();
+    assert!((x("2") - x("1") - 5.2).abs() < 0.01, "{} {}", x("1"), x("2"));
+    // A strip made longer by hand keeps its length.
+    prj.layout.enclosures[ei].items.iter_mut().find(|i| i.id == id).unwrap().w = w0 + 50.0;
+    assert_eq!(crate::panel::refit_strip(&mut prj, "-X1", four + 5.2), 0);
+    assert!((item(&prj).w - (w0 + 50.0)).abs() < 0.01);
+}

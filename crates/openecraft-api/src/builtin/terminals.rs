@@ -8,6 +8,7 @@ use crate::{Info, Plugin, Registry};
 use super::{add_commands, info, Spec};
 use openecraft_core::analysis::Analysis;
 use openecraft_core::model::{JumperKind, Project};
+use openecraft_core::panel;
 use openecraft_core::strips::{self, ElementKind};
 use openecraft_i18n::{tr_const, tr_fmt};
 use serde_json::{json, Value};
@@ -154,6 +155,7 @@ fn set_terminal(prj: &mut Project, a: &Args) -> Result<Value, String> {
         return Err(tr_fmt!("No terminal {} on strip {}", terminal, strip));
     };
     let (level, jumper) = (int_in(a, "level", 1, 9)?, int_in(a, "jumper", 0, u32::MAX.into())?);
+    let length = strips::strip_length(prj, &strip);
     // Given the symbol, the level belongs to it alone and jumpers know it by label@level.
     if let (Some(_), Some(l)) = (id, level) {
         prj.pages[found.page].symbols[found.sym].level = (l > 1).then_some(l as u8);
@@ -176,6 +178,7 @@ fn set_terminal(prj: &mut Project, a: &Args) -> Result<Value, String> {
             data.jumpers.insert(terminal.clone(), j as u32);
         }
     }
+    panel::refit_strip(prj, &strip, length);
     get_strip(prj, a)
 }
 
@@ -202,7 +205,8 @@ fn set_strip(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let strip = a.req("strip").trim().to_string();
     existing(prj, &strip)?;
     let labels: Vec<String> = strips::terminals(prj, &strip).into_iter().map(|t| t.label).collect();
-    let data = prj.strips.entry(strip).or_default();
+    let length = strips::strip_length(prj, &strip);
+    let data = prj.strips.entry(strip.clone()).or_default();
     if let Some(n) = int_in(a, "spares", 0, 1000)? {
         data.spares = n as u32;
     }
@@ -216,13 +220,16 @@ fn set_strip(prj: &mut Project, a: &Args) -> Result<Value, String> {
         }
         data.order = order;
     }
+    panel::refit_strip(prj, &strip, length);
     get_strip(prj, a)
 }
 
 fn renumber_strip(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let strip = a.req("strip").trim().to_string();
     existing(prj, &strip)?;
+    let length = strips::strip_length(prj, &strip);
     let n = strips::renumber(prj, &strip);
+    panel::refit_strip(prj, &strip, length);
     let mut out = get_strip(prj, a)?;
     out["renumbered"] = json!(n);
     Ok(out)
