@@ -21,7 +21,16 @@ switch for the automatic accessories.
 **Multi-level terminals**: a terminal on level 2 or higher sits on the block of the
 terminal before it (one part per block, tech data `Levels: 2`); the terminal
 diagram lists every level, the rail layout and the bill of materials count blocks,
-and the check reports more levels than the part has. **Jumper kinds**: plug-in
+and the check reports more levels than the part has. The level is a property of
+the terminal: by default it belongs to the designation (`set_terminal` with
+`level`), but it can be set on the terminal symbol itself (`set_terminal` with
+`id`, the symbol id from `get_strip`, or the `level` field of the symbol in the project file), so that
+terminals with the same designation on several levels, as on drawings where every level
+of a block is called `3`, stay terminals of their own: each is its own terminal in the
+netlist, the strip lists it on the block of the terminal before it, and the references
+(connection list, terminal diagram) call the upper ones `-X1:3@2`; a jumper between
+them is set by `set_terminal` with `id` and `jumper` and bridges exactly those symbols.
+Without a level on the symbols nothing changes. **Jumper kinds**: plug-in
 jumpers (tech data `Jumper`), saddle jumpers (`Saddle jumper`) and wire jumpers (any
 level, no part); plug-in and saddle jumpers must stay on one level. Commands:
 `list_strips`, `get_strip`, `set_terminal`, `set_jumper_kind`, `set_strip`,

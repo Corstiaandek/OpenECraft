@@ -45,6 +45,7 @@ pub static COMMANDS: &[Spec] = &[
         params: &[
             STRIP,
             param("terminal", Kind::Str, tr_const!("Terminal designation")),
+            optional("id", Kind::Int, tr_const!("Id of one terminal symbol (see get_strip): its level and jumper then belong to that symbol alone, so terminals with the same designation on several levels can differ")),
             optional("level", Kind::Int, tr_const!("Level of a multi-level terminal (1 = bottom); upper levels sit on the block of the terminal before")),
             optional("jumper", Kind::Int, tr_const!("Jumper number (terminals with the same number are bridged); 0 removes it")),
         ],
@@ -111,7 +112,7 @@ fn get_strip(prj: &mut Project, a: &Args) -> Result<Value, String> {
         .into_iter()
         .map(|r| {
             json!({
-                "terminal": r.label, "level": r.level, "jumper": r.jumper, "spare": r.terminal.is_none(), "external": r.external,
+                "terminal": r.label, "id": r.terminal.as_ref().map(|t| t.id), "key": r.terminal.as_ref().map(|t| t.key.clone()), "level": r.level, "jumper": r.jumper, "spare": r.terminal.is_none(), "external": r.external,
                 "internal": r.internal, "potential": r.potential, "location": r.location, "function_text": r.function_text
             })
         })
@@ -143,13 +144,25 @@ fn get_strip(prj: &mut Project, a: &Args) -> Result<Value, String> {
 
 fn set_terminal(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let strip = a.req("strip").trim().to_string();
-    let terminal = a.req("terminal").trim().to_string();
-    if !strips::terminals(prj, &strip).iter().any(|t| t.label == terminal) {
+    let mut terminal = a.req("terminal").trim().to_string();
+    let id = a.int("id").map(|v| v as u64);
+    let found = strips::terminals(prj, &strip).into_iter().find(|t| match id {
+        Some(id) => t.id == id && t.label == terminal,
+        None => t.label == terminal || t.key == terminal,
+    });
+    let Some(found) = found else {
         return Err(tr_fmt!("No terminal {} on strip {}", terminal, strip));
-    }
+    };
     let (level, jumper) = (int_in(a, "level", 1, 9)?, int_in(a, "jumper", 0, u32::MAX.into())?);
+    // Given the symbol, the level belongs to it alone and jumpers know it by label@level.
+    if let (Some(_), Some(l)) = (id, level) {
+        prj.pages[found.page].symbols[found.sym].level = (l > 1).then_some(l as u8);
+    }
+    if id.is_some() {
+        terminal = prj.pages[found.page].symbols[found.sym].terminal_key();
+    }
     let data = prj.strips.entry(strip.clone()).or_default();
-    if let Some(l) = level {
+    if let (None, Some(l)) = (id, level) {
         if l <= 1 {
             data.levels.remove(&terminal);
         } else {

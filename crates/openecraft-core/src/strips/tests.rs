@@ -355,3 +355,76 @@ fn jumper_kinds() {
     assert_eq!((j.problem.as_ref(), j.part.as_str()), (None, "GEN.JMP-2.5-2"));
     assert_eq!(jumper_kind_title(JumperKind::Saddle), "Saddle jumper");
 }
+
+/// -X1:1 three times: levels 1, 2 and 3 of one block, the levels set on the symbols.
+fn stacked() -> Project {
+    let mut prj = demo_project();
+    let first = terminals(&prj, "-X1")[0].clone();
+    for (dx, level) in [(200.0, 2), (240.0, 3)] {
+        let id = prj.new_id();
+        let mut sym = prj.pages[first.page].symbols[first.sym].clone();
+        sym.id = id;
+        sym.pos.x += dx;
+        sym.level = Some(level);
+        prj.pages[first.page].symbols.push(sym);
+    }
+    prj
+}
+
+#[test]
+fn one_designation_on_several_levels() {
+    let prj = stacked();
+    let list = terminals(&prj, "-X1");
+    let seen: Vec<(&str, u8, &str)> = list.iter().map(|t| (t.label.as_str(), t.level, t.key.as_str())).collect();
+    assert_eq!(seen, [("1", 1, "1"), ("1", 2, "1@2"), ("1", 3, "1@3"), ("2", 1, "2"), ("3", 1, "3"), ("PE", 1, "PE")]);
+
+    // The upper levels sit on the block of the first, and each has its own row.
+    let layout = strip_layout(&prj, "-X1");
+    let blocks: Vec<Vec<&str>> = layout.iter().filter(|e| matches!(e.kind, ElementKind::Terminal(_))).map(|e| e.designations()).collect();
+    assert_eq!(blocks, [vec!["1", "1@2", "1@3"], vec!["2"], vec!["3"], vec!["PE"]]);
+    let nl = Netlist::build(&prj, true);
+    let rows = rows(&prj, "-X1", &nl, &nl);
+    assert_eq!(rows.iter().map(|r| r.level).collect::<Vec<_>>(), [1, 2, 3, 1, 1, 1]);
+
+    // Each level is a terminal of its own in the netlist and in the references.
+    let at = |t: &Terminal| (t.page, t.sym);
+    let nets: Vec<usize> = list.iter().take(3).map(|t| nl.pin_net[&(t.id, 0)]).collect();
+    assert!(nets[0] != nets[1] && nets[1] != nets[2] && nets[0] != nets[2]);
+    let name = |t: &Terminal| pin_designation(&prj, crate::netlist::PinRef { page: at(t).0, sym: at(t).1, pin: 0 });
+    assert_eq!((name(&list[0]), name(&list[1]), name(&list[2])), ("-X1:1".to_string(), "-X1:1@2".to_string(), "-X1:1@3".to_string()));
+
+    // Renumbering keeps the three levels under one number.
+    let mut prj = stacked();
+    assert_eq!(renumber(&mut prj, "-X1"), 0);
+    assert_eq!(terminals(&prj, "-X1").iter().map(|t| t.label.as_str()).collect::<Vec<_>>(), ["1", "1", "1", "2", "3", "PE"]);
+}
+
+#[test]
+fn jumpers_know_the_level_of_their_terminals() {
+    let mut prj = stacked();
+    // A jumper between the second and third level bridges exactly those two.
+    let data = prj.strips.entry("-X1".into()).or_default();
+    data.jumpers.insert("1@2".into(), 7);
+    data.jumpers.insert("1@3".into(), 7);
+    let list = terminals(&prj, "-X1");
+    let nl = Netlist::build(&prj, true);
+    let net = |i: usize| nl.pin_net[&(list[i].id, 0)];
+    assert_eq!(net(1), net(2));
+    assert!(net(0) != net(1));
+    let open = Netlist::build(&prj, false);
+    assert!(open.pin_net[&(list[1].id, 0)] != open.pin_net[&(list[2].id, 0)]);
+    let rows = rows(&prj, "-X1", &nl, &open);
+    assert_eq!(rows.iter().map(|r| r.jumper).collect::<Vec<_>>(), [0, 7, 7, 0, 0, 0]);
+    // Levels 2 and 3 are different levels: a plug-in jumper cannot join them.
+    let jumper = strip_jumpers(&prj, "-X1").into_iter().find(|j| j.number == 7).unwrap();
+    assert_eq!(jumper.problem, Some(JumperProblem::DifferentLevels));
+}
+
+#[test]
+fn the_level_of_a_symbol_is_saved_and_older_projects_are_unchanged() {
+    let prj = stacked();
+    let stored = Project::from_json(&prj.to_json()).unwrap();
+    assert_eq!(terminals(&stored, "-X1").iter().map(|t| t.level).collect::<Vec<_>>(), [1, 2, 3, 1, 1, 1]);
+    let plain = demo_project();
+    assert!(!plain.to_json().contains("\"level\""), "nothing stored without levels");
+}

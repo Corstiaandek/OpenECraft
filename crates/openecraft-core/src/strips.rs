@@ -15,6 +15,12 @@ pub struct Terminal {
     pub sym: usize,
     pub id: u64,
     pub label: String,
+    /// Level of a multi-level block (1 = bottom): the one set on the symbol, else that of
+    /// the designation in the strip.
+    pub level: u8,
+    /// `label`, or `label@level` for a terminal on an upper level set on the symbol: what
+    /// jumpers and references call it.
+    pub key: String,
 }
 
 fn is_terminal(prj: &Project, s: &SymbolInst) -> bool {
@@ -35,19 +41,21 @@ pub fn strip_tags(prj: &Project) -> Vec<String> {
 /// designation (then schematic order).
 pub fn terminals(prj: &Project, strip: &str) -> Vec<Terminal> {
     let mut v = Vec::new();
+    let data = prj.strips.get(strip);
     for (pi, pg) in prj.pages.iter().enumerate() {
         if pg.kind != PageKind::Schematic {
             continue;
         }
         for (si, s) in pg.symbols.iter().enumerate() {
             if s.tag == strip && is_terminal(prj, s) {
-                v.push(Terminal { page: pi, sym: si, id: s.id, label: s.label.clone() });
+                let level = s.level.or_else(|| data.and_then(|d| d.levels.get(&s.label)).copied()).unwrap_or(1).max(1);
+                v.push(Terminal { page: pi, sym: si, id: s.id, label: s.label.clone(), level, key: s.terminal_key() });
             }
         }
     }
     let order = prj.strips.get(strip).map(|d| d.order.as_slice()).unwrap_or(&[]);
     let rank = |t: &Terminal| order.iter().position(|o| *o == t.label).unwrap_or(usize::MAX);
-    v.sort_by(|a, b| rank(a).cmp(&rank(b)).then_with(|| natural_cmp(&a.label, &b.label)).then((a.page, a.sym).cmp(&(b.page, b.sym))));
+    v.sort_by(|a, b| rank(a).cmp(&rank(b)).then_with(|| natural_cmp(&a.label, &b.label)).then(a.level.cmp(&b.level)).then((a.page, a.sym).cmp(&(b.page, b.sym))));
     v
 }
 
@@ -69,12 +77,19 @@ pub fn renumber(prj: &mut Project, strip: &str) -> usize {
     let mut n = 0;
     let mut changed = 0;
     let mut renamed = Vec::new();
+    let mut last = String::new();
     for t in &list {
         if !t.label.chars().all(|c| c.is_ascii_digit()) {
             continue;
         }
-        n += 1;
-        let new = n.to_string();
+        // A terminal on an upper level set on its symbol has the designation of the one below.
+        let new = if t.key != t.label && !last.is_empty() {
+            last.clone()
+        } else {
+            n += 1;
+            n.to_string()
+        };
+        last = new.clone();
         if t.label != new {
             renamed.push((t.label.clone(), new.clone()));
             prj.pages[t.page].symbols[t.sym].label = new;
@@ -82,7 +97,11 @@ pub fn renumber(prj: &mut Project, strip: &str) -> usize {
         }
     }
     if let Some(data) = prj.strips.get_mut(strip) {
-        let map = |l: &String| renamed.iter().find(|(o, _)| o == l).map(|(_, n)| n.clone()).unwrap_or_else(|| l.clone());
+        let map = |l: &String| {
+            let (base, level) = l.split_once('@').unwrap_or((l.as_str(), ""));
+            let new = renamed.iter().find(|(o, _)| o == base).map(|(_, n)| n.clone()).unwrap_or_else(|| base.to_string());
+            if level.is_empty() { new } else { format!("{new}@{level}") }
+        };
         data.order = list.iter().map(|t| map(&t.label)).collect();
         data.jumpers = data.jumpers.iter().map(|(l, j)| (map(l), *j)).collect();
         data.levels = data.levels.iter().map(|(l, v)| (map(l), *v)).collect();
@@ -123,9 +142,9 @@ pub fn rows(prj: &Project, strip: &str, nl: &Netlist, open: &Netlist) -> Vec<Row
         let s = &prj.pages[t.page].symbols[t.sym];
         max = max.max(t.label.parse().unwrap_or(0));
         out.push(Row {
-            level: data.levels.get(&t.label).copied().unwrap_or(1).max(1),
+            level: t.level,
             label: t.label.clone(),
-            jumper: data.jumpers.get(&t.label).copied().unwrap_or(0),
+            jumper: data.jumpers.get(&t.key).copied().unwrap_or(0),
             external: targets(prj, open, open.pin_net.get(&(s.id, 0)).copied(), (t.page, t.sym)),
             internal: targets(prj, open, open.pin_net.get(&(s.id, 1)).copied(), (t.page, t.sym)),
             potential: nl.pin_net.get(&(s.id, 0)).map(|&n| nl.nets[n].name.clone()).unwrap_or_default(),
@@ -300,15 +319,15 @@ fn terminal_elements(prj: &Project, strip: &str) -> Vec<Element> {
     for t in terminals(prj, strip) {
         let pe = prj.pages[t.page].symbols[t.sym].sym == PE_SYMBOL;
         max = max.max(t.label.parse().unwrap_or(0));
-        let lv = level(prj, strip, &t.label);
+        let lv = t.level;
         // Upper levels sit on the block of the terminal before them.
         if let (true, Some(last)) = (lv > 1, out.last_mut().filter(|e| matches!(e.kind, ElementKind::Terminal(_)))) {
-            last.levels.push((lv, t.label));
+            last.levels.push((lv, t.key));
             continue;
         }
         let symbol=&prj.pages[t.page].symbols[t.sym];
         let number=symbol.values.contains_key("function.part_number").then(||symbol.selected_part_number(prj)).flatten();
-        out.push(element(ElementKind::Terminal(t.label), pe,number));
+        out.push(element(ElementKind::Terminal(t.key), pe,number));
     }
     let spares = prj.strips.get(strip).map(|d| d.spares).unwrap_or(0);
     for i in 1..=spares {
@@ -432,7 +451,11 @@ pub fn strip_jumpers(prj: &Project, strip: &str) -> Vec<Jumper> {
     for number in numbers {
         let kind = data.jumper_kinds.get(&number).copied().unwrap_or_default();
         let group: Vec<&String> = data.jumpers.iter().filter(|(_, j)| **j == number).map(|(l, _)| l).collect();
-        let lv = |l: &str| data.levels.get(l).copied().unwrap_or(1).max(1);
+        let lv = |l: &str| match l.split_once('@') {
+            Some((_, n)) => n.parse::<u8>().unwrap_or(1),
+            None => data.levels.get(l).copied().unwrap_or(1),
+        }
+        .max(1);
         let level = group.first().map_or(1, |l| lv(l));
         let mixed_levels = group.iter().any(|l| lv(l) != level);
         let at: Vec<usize> = layout.iter().enumerate().filter(|(_, e)| e.designations().iter().any(|d| group.iter().any(|g| g.as_str() == *d))).map(|(i, _)| i).collect();
@@ -487,6 +510,8 @@ pub fn strip_jumpers(prj: &Project, strip: &str) -> Vec<Jumper> {
 pub fn level_problems(prj: &Project, strip: &str) -> Vec<String> {
     let mut v = Vec::new();
     let layout = strip_layout(prj, strip);
+    let list = terminals(prj, strip);
+    let level_of = |key: &str| list.iter().find(|t| t.key == key).map_or(1, |t| t.level);
     for e in &layout {
         let ElementKind::Terminal(label) = &e.kind else { continue };
         let top = e.levels.iter().map(|(l, _)| *l).max().unwrap_or(1);
@@ -494,8 +519,8 @@ pub fn level_problems(prj: &Project, strip: &str) -> Vec<String> {
         if top > has {
             v.push(tr_fmt!("{}: terminal {} uses {} levels, its part {} has {}", strip, label, top, e.part, has));
         }
-        if e.levels.is_empty() && level(prj, strip, label) > 1 {
-            v.push(tr_fmt!("{}: terminal {} is on level {}, but no terminal block is before it", strip, label, level(prj, strip, label)));
+        if e.levels.is_empty() && level_of(label) > 1 {
+            v.push(tr_fmt!("{}: terminal {} is on level {}, but no terminal block is before it", strip, label, level_of(label)));
         }
     }
     v

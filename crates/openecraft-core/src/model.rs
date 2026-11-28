@@ -1046,6 +1046,11 @@ pub struct SymbolInst {
     /// are turned along it (read from bottom to top), as they are on a horizontal one.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub text_along: bool,
+    /// Terminals: level of this terminal of a multi-level block (1 = bottom), set on the
+    /// symbol itself, so that terminals with the same designation on several levels
+    /// differ. Missing: the level of the designation in the strip (`StripData::levels`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub level: Option<u8>,
     /// Further properties shown beside the symbol (part number, description …).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub props: Vec<PlacedProp>,
@@ -1180,6 +1185,7 @@ impl Default for SymbolInst {
             label_place: None,
             xref_place: None,
             text_along: false,
+            level: None,
             props: Vec::new(),
             scheme: String::new(),
             function_def: String::new(),
@@ -1206,6 +1212,15 @@ impl SymbolInst {
         self.pin_placements[i] = label;
         while self.pin_placements.last().is_some_and(|l| l.is_auto()) {
             self.pin_placements.pop();
+        }
+    }
+
+    /// Key of a terminal in the strip's jumpers and in references: its designation, and
+    /// for a terminal on an upper level set on the symbol `designation@level` (`3@2`).
+    pub fn terminal_key(&self) -> String {
+        match self.level {
+            Some(l) if l > 1 => format!("{}@{}", self.label, l),
+            _ => self.label.clone(),
         }
     }
 
