@@ -24,32 +24,40 @@ commutateur pour les accessoires automatiques.
 **Bornes à étages** : une borne à l'étage 2 ou supérieur se trouve sur le bloc de la
 borne qui la précède (un article par bloc, données techniques `Levels: 2`) ; le plan de
 bornes liste chaque étage, la disposition sur le rail et la nomenclature comptent les
-blocs, et la vérification signale plus d'étages que l'article n'en a. L'étage est une
-propriété de la borne : par défaut il appartient à la désignation (`set_terminal` avec
-`level`), mais il peut être réglé sur le symbole de la borne lui-même (`set_terminal`
-avec `id`, l'id du symbole donné par `get_strip`, ou le champ `level` du symbole dans le
-fichier du projet), de sorte que des bornes de même désignation sur plusieurs étages,
-comme sur les schémas où chaque étage d'un bloc s'appelle `3`, restent des bornes à
-part : chacune est une borne distincte dans la netlist, le bornier la place sur le bloc
-de sa désignation (une désignation, un bloc, même si seuls ses étages supérieurs sont
-dessinés), et les références (liste des connexions, plan de raccordement des bornes,
-plan de bornes) nomment les étages supérieurs `-X1:3@2` ; un pont entre elles se règle
-par `set_terminal` avec `id` et `jumper` et relie exactement ces symboles, aussi sur un
-même étage d'un bloc à l'autre ; il suit sa borne sur un autre étage. Avec la seule clé
-(`terminal` `3@2`, sans `id`), l'étage va aux symboles de cette clé ; `level` 1 avec
-`id` remet un symbole à l'étage 1 même si le bornier a un étage pour sa désignation.
-Dans la fenêtre des borniers, la colonne des ponts appartient à chaque ligne, l'étage va
-au symbole si une borne de la désignation a son étage sur le symbole, et renommer une
-borne emmène son pont et son étage. Un bloc dont la désignation n'est dessinée qu'aux
-étages supérieurs ne liste que ceux-ci, son étage 1 est libre (`get_strip` nomme le
-bloc dans `block`). La renumérotation garde les étages d'un bloc sous un même numéro.
-Un bornier placé dans l'implantation prend la nouvelle longueur quand une commande
-(`set_terminal`, `set_strip`, `renumber_strip`) ou la fenêtre des borniers change son
-nombre de blocs, de sorte que chaque bloc garde la largeur de son article (un bornier
-allongé ou raccourci à la main garde sa longueur). La netlist KiCad et la recherche
-nomment aussi les étages supérieurs `-X1:3@2`, et le câblage virtuel traite un fil
-entre deux étages d'une désignation comme un fil entre deux bornes. Sans étage sur les
-symboles, rien ne change. **Types de pont** :
+blocs, et la vérification signale plus d'étages que l'article n'en a. L'étage est une propriété de la borne : par défaut il appartient à la désignation
+(`set_terminal` avec `level`), mais il peut être réglé sur le symbole de la borne
+lui-même (`set_terminal` avec `id`, l'id du symbole donné par `get_strip`, ou le champ
+`level` du symbole dans le fichier du projet), de sorte que des bornes de même
+désignation sur plusieurs étages, comme sur les schémas où chaque étage d'un bloc
+s'appelle `3`, restent des bornes à part : chacune est une borne distincte dans la
+netlist sous sa clé (la désignation, ou `3@2` à l'étage 2), le bornier la place sur le
+bloc de sa désignation (une désignation, un bloc ; un bloc dessiné seulement à ses
+étages supérieurs ne liste que ceux-ci, son étage 1 est libre, et `get_strip` nomme le
+bloc dans `block`), et les références (liste des connexions, plan de raccordement des
+bornes, plan de bornes, netlist KiCad, recherche, table des bornes) nomment les étages
+supérieurs `-X1:3@2`. Un pont appartient à la clé d'une borne (`set_terminal` avec
+`jumper`, par `id` ou par la clé) et relie exactement les bornes de ses clés, aussi sur
+un même étage d'un bloc à l'autre. Une borne passée à un autre étage emmène son pont,
+sauf si un autre symbole garde l'ancienne clé : le pont reste alors là, de sorte
+qu'aucun pont ne relie deux étages sans qu'on le demande. Un étage qu'un autre symbole de
+la désignation a déjà est refusé, de même que la clé d'une autre borne dans la table des
+bornes : les deux seraient une seule borne (la même clé dessinée deux fois est signalée
+par la vérification). Avec la seule clé (`terminal` `3@2`, sans `id`), l'étage va à
+tous les symboles de cette clé ; `level` 1 avec `id` remet un symbole à l'étage 1 même
+si le bornier a un étage pour sa désignation. Dans la fenêtre des borniers, la colonne
+des ponts appartient à chaque ligne, l'étage va au symbole si une borne de la
+désignation a son étage sur le symbole, déplacer une ligne déplace tout son bloc, et
+renommer une borne (là, dans la table des bornes ou dans les propriétés) emmène son pont
+et son étage. La renumérotation et la copie d'un bloc gardent ses étages sous un même
+numéro ; la liste des révisions nomme un étage modifié. Un bornier placé dans
+l'implantation prend la nouvelle longueur quand une commande (`set_terminal`,
+`set_strip`, `renumber_strip`) ou la fenêtre des borniers change son nombre de blocs, de
+sorte que chaque bloc garde la largeur de son article (un bornier allongé ou raccourci à
+la main garde sa longueur). Dans l'implantation, les étages supérieurs arrivent sur les
+points de raccordement de leur bloc (les articles n'ont pas de points par étage), et un
+fil entre deux étages d'une désignation est traité comme un fil entre deux bornes du
+bornier : ouvert tant que le bornier n'est pas placé, pas posé dans les goulottes une
+fois qu'il l'est. Sans étage sur les symboles, rien ne change. **Types de pont** :
 ponts enfichables (données techniques `Jumper`), ponts à cavalier (`Saddle jumper`) et
 ponts filaires (n'importe quel étage, sans article) ; les ponts enfichables et à cavalier
 doivent rester sur un seul étage. Commandes :

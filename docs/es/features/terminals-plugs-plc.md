@@ -23,32 +23,40 @@ tiene un interruptor para los accesorios automáticos.
 **Bornes de varios niveles**: un borne en el nivel 2 o superior se asienta en el bloque
 del borne anterior (un artículo por bloque, dato técnico `Levels: 2`); el diagrama de
 bornes lista cada nivel, la disposición del carril y la lista de materiales cuentan
-bloques, y la comprobación notifica más niveles de los que tiene el artículo. El nivel es una
-propiedad del borne: por defecto pertenece a la designación (`set_terminal` con
-`level`), pero puede fijarse en el propio símbolo del borne (`set_terminal` con `id`, el
-id del símbolo que da `get_strip`, o el campo `level` del símbolo en el archivo del
-proyecto), de modo que bornes con la misma designación en varios niveles, como en los
-esquemas donde cada nivel de un bloque se llama `3`, siguen siendo bornes distintos:
-cada uno es un borne propio en la lista de redes, la regleta lo coloca en el bloque de
-su designación (una designación, un bloque, también si solo se dibujan sus niveles
-superiores) y las referencias (lista de conexiones, esquema de conexión de bornes,
-diagrama de bornes) llaman a los superiores `-X1:3@2`; un puente entre ellos se fija con
-`set_terminal` con `id` y `jumper` y une exactamente esos símbolos, también en un mismo
-nivel de un bloque a otro; sigue a su borne a otro nivel. Con la clave sola
-(`terminal` `3@2`, sin `id`), el nivel va a los símbolos de esa clave; `level` 1 con
-`id` devuelve un símbolo al nivel 1 también si la regleta tiene un nivel para su
-designación. En la ventana de regletas de bornes la columna de puentes pertenece a cada
-fila, el nivel va al símbolo si un borne de la designación tiene su nivel en el
-símbolo, y renombrar un borne se lleva su puente y su nivel. Un bloque cuya designación
-solo se dibuja en niveles superiores lista solo esos, su nivel 1 queda libre
-(`get_strip` nombra el bloque en `block`). La renumeración mantiene los niveles de un
-bloque bajo un mismo número. Una regleta colocada en el plano de montaje toma la nueva
-longitud cuando un comando (`set_terminal`, `set_strip`, `renumber_strip`) o la ventana
-de regletas de bornes cambia su número de bloques, de modo que cada bloque conserva el
-ancho de su artículo (una regleta alargada o acortada a mano conserva su longitud). La
-lista de redes de KiCad y la búsqueda también llaman a los niveles superiores
-`-X1:3@2`, y el cableado virtual trata un cable entre dos niveles de una designación
-como uno entre dos bornes. Sin nivel en los símbolos nada cambia. **Tipos
+bloques, y la comprobación notifica más niveles de los que tiene el artículo. El nivel es una propiedad del borne: por defecto pertenece a la designación
+(`set_terminal` con `level`), pero puede fijarse en el propio símbolo del borne
+(`set_terminal` con `id`, el id del símbolo que da `get_strip`, o el campo `level` del
+símbolo en el archivo del proyecto), de modo que bornes con la misma designación en
+varios niveles, como en los esquemas donde cada nivel de un bloque se llama `3`, siguen
+siendo bornes distintos: cada uno es un borne propio en la lista de redes bajo su clave
+(la designación, o `3@2` en el nivel 2), la regleta lo coloca en el bloque de su
+designación (una designación, un bloque; un bloque dibujado solo en sus niveles
+superiores lista solo esos, su nivel 1 queda libre, y `get_strip` nombra el bloque en
+`block`) y las referencias (lista de conexiones, esquema de conexión de bornes,
+diagrama de bornes, lista de redes de KiCad, búsqueda, tabla de bornes) llaman a los
+superiores `-X1:3@2`. Un puente pertenece a la clave de un borne (`set_terminal` con
+`jumper`, por `id` o por la clave) y une exactamente los bornes de sus claves, también
+en un mismo nivel de un bloque a otro. Un borne que pasa a otro nivel se lleva su
+puente, salvo que otro símbolo conserve la clave antigua: entonces el puente se queda
+allí, para que ningún puente una dos niveles sin pedirlo. Un nivel que otro símbolo de
+la designación ya tiene se rechaza, igual que la clave de otro borne en la tabla de
+bornes: los dos serían un solo borne (la misma clave dibujada dos veces la notifica la
+comprobación). Con la clave sola (`terminal` `3@2`, sin `id`), el nivel va a todos los
+símbolos de esa clave; `level` 1 con `id` devuelve un símbolo al nivel 1 también si la
+regleta tiene un nivel para su designación. En la ventana de regletas de bornes la
+columna de puentes pertenece a cada fila, el nivel va al símbolo si un borne de la
+designación tiene su nivel en el símbolo, mover una fila mueve todo su bloque, y
+renombrar un borne (allí, en la tabla de bornes o en las propiedades) se lleva su puente
+y su nivel. La renumeración y la copia de un bloque mantienen sus niveles bajo un mismo
+número; la lista de revisiones nombra un nivel cambiado. Una regleta colocada en el
+plano de montaje toma la nueva longitud cuando un comando (`set_terminal`, `set_strip`,
+`renumber_strip`) o la ventana de regletas de bornes cambia su número de bloques, de
+modo que cada bloque conserva el ancho de su artículo (una regleta alargada o acortada a
+mano conserva su longitud). En el plano de montaje los niveles superiores caen en los
+puntos de conexión de su bloque (los artículos no tienen puntos por nivel), y un cable
+entre dos niveles de una designación se trata como uno entre dos bornes de la regleta:
+abierto mientras la regleta no está colocada, no tendido por los canales una vez que lo
+está. Sin nivel en los símbolos nada cambia. **Tipos
 de puente**: puentes enchufables (dato técnico `Jumper`), puentes de silleta
 (`Saddle jumper`) y puentes de cable (cualquier nivel, sin artículo); los puentes
 enchufables y los de silleta deben quedarse en un mismo nivel. Comandos:

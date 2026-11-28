@@ -26,18 +26,21 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 - **Terminals with one designation on several levels:** the level of a multi-level
   terminal can be set on the terminal symbol (`set_terminal` with the symbol `id` and
   `level`, `level` in the project file), so that terminals with the same designation on
-  several levels of a block stay separate: each is a terminal of its own in the
-  netlist, the strip lists it on the block of its designation (one designation, one
-  block; a block drawn only on its upper levels lists only those), the references, the
-  terminal connection diagram, the KiCad netlist and the search call the upper levels
-  `-X1:3@2`, jumpers (`set_terminal` with `id` and `jumper`) bridge exactly the symbols
-  they are set on, where the last symbol with the designation used to win, and follow
-  their terminal to another level, and renumbering keeps the levels of a block under
-  one number. The terminal strip window keeps jumpers and levels per terminal and takes
-  them along when a terminal is renamed. A terminal strip placed in the panel layout
-  takes the length of its blocks when a command or the terminal strip window changes
-  their number, instead of spreading them over the old length. Projects without levels
-  on their symbols load and behave as before.
+  several levels of a block stay separate: each is a terminal of its own in the netlist
+  under its key (`3@2` for level 2), the strip lists it on the block of its designation
+  (one designation, one block; a block drawn only on its upper levels lists only those),
+  and the references, the terminal connection diagram, the KiCad netlist, the search and
+  the terminals table call the upper levels `-X1:3@2`. Jumpers belong to the key of a
+  terminal, where the last symbol with the designation used to win; they follow a
+  terminal to another level unless another symbol keeps the old key, and a level another
+  symbol has already is refused. Renumbering and copying keep the levels of a block under
+  one number, and the revision list names a changed level. The terminal strip window
+  keeps jumpers and levels per terminal, moves whole blocks and takes jumper and level
+  along when a terminal is renamed, as do the terminals table and the properties. A
+  terminal strip placed in the panel layout takes the length of its blocks when a
+  command or the terminal strip window changes their number, instead of spreading them
+  over the old length. Projects without levels on their symbols load and behave as
+  before.
 - **Cross-select between the schematic and the panel layout:** *View › Cross-select
   mode* (`Ctrl+Shift+X`) keeps the selections of the page, the panel layout and its 3D
   view in step, both ways and across the windows of panes, for devices, terminals,
