@@ -386,6 +386,12 @@ fn one_designation_on_several_levels() {
     let rows = rows(&prj, "-X1", &nl, &nl);
     assert_eq!(rows.iter().map(|r| r.level).collect::<Vec<_>>(), [1, 2, 3, 1, 1, 1]);
 
+    // The terminal diagram lists every level under its own name.
+    let an = crate::analysis::Analysis::checked(&prj);
+    let shown: Vec<String> = an.report(&prj, ReportKind::TerminalDiagram).unwrap().rows.iter().filter(|r| r[0] == "-X1").map(|r| format!("{}/{}", r[1], r[2])).collect();
+    assert_eq!(shown[..3], ["1/1", "1@2/2", "1@3/3"]);
+    assert_eq!(shown.len(), 6);
+
     // Each level is a terminal of its own in the netlist and in the references.
     let at = |t: &Terminal| (t.page, t.sym);
     let nets: Vec<usize> = list.iter().take(3).map(|t| nl.pin_net[&(t.id, 0)]).collect();

@@ -874,12 +874,13 @@ fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist) -> Table {
                 ElementKind::Terminal(_) | ElementKind::Spare(_) => {
                     // Every level of a multi-level block, the bottom level first.
                     for label in e.designations() {
-                        let Some(i) = rows.iter().position(|r| r.label == label) else { continue };
+                        let Some(i) = rows.iter().position(|r| r.terminal.as_ref().map_or(r.label.as_str(), |t| t.key.as_str()) == label) else { continue };
                         let r = rows.remove(i);
                         let target = r.terminal.as_ref().map(|t| (t.page, t.id));
                         let jumper = if r.jumper > 0 { r.jumper.to_string() } else { String::new() };
                         let level = if e.levels.is_empty() { String::new() } else { r.level.to_string() };
-                        t.push(vec![strip.clone(), r.label, level, jumper, r.external, r.internal, r.potential, r.location, r.function_text], target);
+                        let name = r.terminal.as_ref().map_or(r.label.clone(), |t| t.key.clone());
+                        t.push(vec![strip.clone(), name, level, jumper, r.external, r.internal, r.potential, r.location, r.function_text], target);
                     }
                 }
                 ElementKind::EndBracket => t.push(accessory(tr("End bracket")), None),
