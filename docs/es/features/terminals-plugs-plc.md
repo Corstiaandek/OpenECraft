@@ -34,11 +34,21 @@ su designación (una designación, un bloque, también si solo se dibujan sus ni
 superiores) y las referencias (lista de conexiones, esquema de conexión de bornes,
 diagrama de bornes) llaman a los superiores `-X1:3@2`; un puente entre ellos se fija con
 `set_terminal` con `id` y `jumper` y une exactamente esos símbolos, también en un mismo
-nivel de un bloque a otro. La renumeración mantiene los niveles de un bloque bajo un
-mismo número. Una regleta colocada en el plano de montaje toma la nueva longitud cuando
-`set_terminal`, `set_strip` o `renumber_strip` cambian su número de bloques, de modo que
-cada bloque conserva el ancho de su artículo (una regleta alargada o acortada a mano
-conserva su longitud). Sin nivel en los símbolos nada cambia. **Tipos
+nivel de un bloque a otro; sigue a su borne a otro nivel. Con la clave sola
+(`terminal` `3@2`, sin `id`), el nivel va a los símbolos de esa clave; `level` 1 con
+`id` devuelve un símbolo al nivel 1 también si la regleta tiene un nivel para su
+designación. En la ventana de regletas de bornes la columna de puentes pertenece a cada
+fila, el nivel va al símbolo si un borne de la designación tiene su nivel en el
+símbolo, y renombrar un borne se lleva su puente y su nivel. Un bloque cuya designación
+solo se dibuja en niveles superiores lista solo esos, su nivel 1 queda libre
+(`get_strip` nombra el bloque en `block`). La renumeración mantiene los niveles de un
+bloque bajo un mismo número. Una regleta colocada en el plano de montaje toma la nueva
+longitud cuando un comando (`set_terminal`, `set_strip`, `renumber_strip`) o la ventana
+de regletas de bornes cambia su número de bloques, de modo que cada bloque conserva el
+ancho de su artículo (una regleta alargada o acortada a mano conserva su longitud). La
+lista de redes de KiCad y la búsqueda también llaman a los niveles superiores
+`-X1:3@2`, y el cableado virtual trata un cable entre dos niveles de una designación
+como uno entre dos bornes. Sin nivel en los símbolos nada cambia. **Tipos
 de puente**: puentes enchufables (dato técnico `Jumper`), puentes de silleta
 (`Saddle jumper`) y puentes de cable (cualquier nivel, sin artículo); los puentes
 enchufables y los de silleta deben quedarse en un mismo nivel. Comandos:

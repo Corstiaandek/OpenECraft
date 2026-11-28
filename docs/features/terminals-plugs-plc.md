@@ -31,11 +31,21 @@ netlist, the strip lists it on the block of its designation (one designation, on
 block, also where only its upper levels are drawn), and the references (connection
 list, terminal connection diagram, terminal diagram) call the upper ones `-X1:3@2`; a jumper
 between them is set by `set_terminal` with `id` and `jumper` and bridges exactly those
-symbols, also on one level across blocks. Renumbering keeps the levels of a block under
-one number. A strip placed in the panel layout takes the new length when `set_terminal`,
-`set_strip` or `renumber_strip` change its number of blocks, so that every block keeps
-the width of its part (a strip made longer or shorter by hand keeps its length).
-Without a level on the symbols nothing changes. **Jumper kinds**: plug-in
+symbols, also on one level across blocks; it goes with its terminal to another level. Given the key alone
+(`terminal` `3@2`, no `id`), the level goes to the symbols of that key; `level` 1 with
+`id` puts a symbol back on level 1 also where the strip has a level for its
+designation. In the terminal strip window the jumper column belongs to each row, the
+level goes to the symbol where a terminal of the designation has its level on the
+symbol, and renaming a terminal takes its jumper and its level along. A block whose
+designation is drawn only on upper levels lists only those, its level 1 is free
+(`get_strip` names the block in `block`). Renumbering keeps the levels of a block under
+one number. A strip placed in the panel layout takes the new length when a command
+(`set_terminal`, `set_strip`, `renumber_strip`) or the terminal strip window changes
+its number of blocks, so that every block keeps the width of its part (a strip made
+longer or shorter by hand keeps its length). The KiCad netlist and the search call the
+upper levels `-X1:3@2` too, and the virtual wiring treats a wire between two levels of
+one designation like one between two terminals. Without a level on the symbols nothing
+changes. **Jumper kinds**: plug-in
 jumpers (tech data `Jumper`), saddle jumpers (`Saddle jumper`) and wire jumpers (any
 level, no part); plug-in and saddle jumpers must stay on one level. Commands:
 `list_strips`, `get_strip`, `set_terminal`, `set_jumper_kind`, `set_strip`,

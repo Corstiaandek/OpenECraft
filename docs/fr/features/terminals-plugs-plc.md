@@ -35,11 +35,21 @@ de sa désignation (une désignation, un bloc, même si seuls ses étages supér
 dessinés), et les références (liste des connexions, plan de raccordement des bornes,
 plan de bornes) nomment les étages supérieurs `-X1:3@2` ; un pont entre elles se règle
 par `set_terminal` avec `id` et `jumper` et relie exactement ces symboles, aussi sur un
-même étage d'un bloc à l'autre. La renumérotation garde les étages d'un bloc sous un
-même numéro. Un bornier placé dans l'implantation prend la nouvelle longueur quand
-`set_terminal`, `set_strip` ou `renumber_strip` changent son nombre de blocs, de sorte que
-chaque bloc garde la largeur de son article (un bornier allongé ou raccourci à la main
-garde sa longueur). Sans étage sur les symboles, rien ne change. **Types de pont** :
+même étage d'un bloc à l'autre ; il suit sa borne sur un autre étage. Avec la seule clé
+(`terminal` `3@2`, sans `id`), l'étage va aux symboles de cette clé ; `level` 1 avec
+`id` remet un symbole à l'étage 1 même si le bornier a un étage pour sa désignation.
+Dans la fenêtre des borniers, la colonne des ponts appartient à chaque ligne, l'étage va
+au symbole si une borne de la désignation a son étage sur le symbole, et renommer une
+borne emmène son pont et son étage. Un bloc dont la désignation n'est dessinée qu'aux
+étages supérieurs ne liste que ceux-ci, son étage 1 est libre (`get_strip` nomme le
+bloc dans `block`). La renumérotation garde les étages d'un bloc sous un même numéro.
+Un bornier placé dans l'implantation prend la nouvelle longueur quand une commande
+(`set_terminal`, `set_strip`, `renumber_strip`) ou la fenêtre des borniers change son
+nombre de blocs, de sorte que chaque bloc garde la largeur de son article (un bornier
+allongé ou raccourci à la main garde sa longueur). La netlist KiCad et la recherche
+nomment aussi les étages supérieurs `-X1:3@2`, et le câblage virtuel traite un fil
+entre deux étages d'une désignation comme un fil entre deux bornes. Sans étage sur les
+symboles, rien ne change. **Types de pont** :
 ponts enfichables (données techniques `Jumper`), ponts à cavalier (`Saddle jumper`) et
 ponts filaires (n'importe quel étage, sans article) ; les ponts enfichables et à cavalier
 doivent rester sur un seul étage. Commandes :

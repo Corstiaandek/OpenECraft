@@ -32,11 +32,22 @@ eigene Klemme, die Leiste führt sie auf dem Block ihrer Bezeichnung (eine Bezei
 ein Block, auch wenn nur ihre oberen Etagen gezeichnet sind), und die Verweise
 (Verbindungsliste, Klemmenanschlussplan, Klemmenplan) nennen die oberen `-X1:3@2`; eine
 Brücke dazwischen setzt `set_terminal` mit `id` und `jumper` und überbrückt genau diese
-Symbole, auch auf einer Etage über mehrere Blöcke. Das Umnummerieren hält die Etagen
-eines Blocks unter einer Nummer. Eine im Aufbauplan platzierte Leiste nimmt die neue
-Länge an, wenn `set_terminal`, `set_strip` oder `renumber_strip` die Zahl ihrer Blöcke
-ändern, sodass jeder Block die Breite seines Artikels behält (eine von Hand verlängerte
-oder gekürzte Leiste behält ihre Länge). Ohne Etage an den Symbolen ändert sich nichts. **Brückenarten**: Steckbrücken
+Symbole, auch auf einer Etage über mehrere Blöcke; sie geht mit ihrer Klemme auf eine andere Etage. Nur mit dem
+Schlüssel (`terminal` `3@2`, ohne `id`) geht die Etage an die Symbole dieses Schlüssels;
+`level` 1 mit `id` setzt ein Symbol auch dann auf Etage 1 zurück, wenn die Leiste eine
+Etage für seine Bezeichnung hat. Im Fenster Klemmenleisten gehört die Brückenspalte zu
+jeder Zeile, die Etage geht an das Symbol, wenn eine Klemme der Bezeichnung ihre Etage
+am Symbol hat, und das Umbenennen einer Klemme nimmt ihre Brücke und ihre Etage mit.
+Ein Block, dessen Bezeichnung nur auf oberen Etagen gezeichnet ist, führt nur diese,
+seine Etage 1 ist frei (`get_strip` nennt den Block in `block`). Das Umnummerieren hält
+die Etagen eines Blocks unter einer Nummer. Eine im Aufbauplan platzierte Leiste nimmt
+die neue Länge an, wenn ein Befehl (`set_terminal`, `set_strip`, `renumber_strip`) oder
+das Fenster Klemmenleisten die Zahl ihrer Blöcke ändert, sodass jeder Block die Breite
+seines Artikels behält (eine von Hand verlängerte oder gekürzte Leiste behält ihre
+Länge). Die KiCad-Netzliste und die Suche nennen die oberen Etagen ebenfalls
+`-X1:3@2`, und die virtuelle Verdrahtung behandelt einen Draht zwischen zwei Etagen
+einer Bezeichnung wie einen zwischen zwei Klemmen. Ohne Etage an den Symbolen ändert
+sich nichts. **Brückenarten**: Steckbrücken
 (technische Daten `Jumper`), Sattelbrücken (`Saddle jumper`) und Drahtbrücken (jede
 Etage, kein Artikel); Steck- und Sattelbrücken müssen auf einer Etage bleiben. Befehle:
 `list_strips`, `get_strip`, `set_terminal`, `set_jumper_kind`, `set_strip`,
