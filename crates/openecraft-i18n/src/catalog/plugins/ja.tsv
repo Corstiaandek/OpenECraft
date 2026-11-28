@@ -909,7 +909,7 @@ Takes pages or page items out of their project option (hidden content is shown a
 Target language code	ターゲット言語コード
 Target languages separated by commas or blanks, e.g. de, fr	ターゲット言語 (カンマまたはスペース区切り、例: de, fr)
 Temperature rise at the roof against the middle (1 … 2)	中央部に対する天井部の温度上昇 (1 … 2)
-Terminal designation	端子の名称
+Terminal designation, or the key of a terminal on a level set on its symbol (3@2)	端子の名称、または記号に段がある端子のキー (3@2)
 Terminal designations in strip order, separated by commas	端子台の順序の端子の名称 (カンマ区切り)
 Terminal order, levels, jumpers, spare terminals and accessories	端子の順序、段、ジャンパー、予備端子、付属品
 Text height in mm	テキストの高さ (mm)

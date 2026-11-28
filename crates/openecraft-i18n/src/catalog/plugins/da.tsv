@@ -915,7 +915,7 @@ Takes pages or page items out of their project option (hidden content is shown a
 Target language code	Målsprogskode
 Target languages separated by commas or blanks, e.g. de, fr	Målsprog adskilt af kommaer eller mellemrum, f.eks. de, fr
 Temperature rise at the roof against the middle (1 … 2)	Temperaturstigning ved taget i forhold til midten (1 … 2)
-Terminal designation	Klemmebetegnelse
+Terminal designation, or the key of a terminal on a level set on its symbol (3@2)	Klemmebetegnelse, eller nøglen for en klemme på en etage sat på symbolet (3@2)
 Terminal designations in strip order, separated by commas	Klemmebetegnelser i rækkefølge, adskilt af kommaer
 Terminal order, levels, jumpers, spare terminals and accessories	Klemmerækkefølge, etager, broer, reserveklemmer og tilbehør
 Text height in mm	Teksthøjde i mm

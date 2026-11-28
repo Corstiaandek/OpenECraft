@@ -915,7 +915,7 @@ Takes pages or page items out of their project option (hidden content is shown a
 Target language code	Kod języka docelowego
 Target languages separated by commas or blanks, e.g. de, fr	Języki docelowe oddzielone przecinkami lub spacjami, np. de, fr
 Temperature rise at the roof against the middle (1 … 2)	Przyrost temperatury pod dachem względem środka (1 … 2)
-Terminal designation	Oznaczenie zacisku
+Terminal designation, or the key of a terminal on a level set on its symbol (3@2)	Oznaczenie zacisku albo klucz zacisku na piętrze ustawionym na symbolu (3@2)
 Terminal designations in strip order, separated by commas	Oznaczenia zacisków w kolejności listwy, rozdzielone przecinkami
 Terminal order, levels, jumpers, spare terminals and accessories	Kolejność zacisków, piętra, mostki, zaciski rezerwowe i akcesoria
 Text height in mm	Wysokość tekstu w mm

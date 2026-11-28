@@ -113,6 +113,55 @@ pub fn renumber(prj: &mut Project, strip: &str) -> usize {
     changed
 }
 
+/// Puts the terminal symbol `(page, sym)` of `strip` on `level` by the symbol itself
+/// ([`SymbolInst::level`]). Level 1 is stored only where the strip has a level for the
+/// designation, which the symbol would take otherwise. Its jumper goes to its new key.
+pub fn set_symbol_level(prj: &mut Project, strip: &str, page: usize, sym: usize, level: u8) {
+    let s = &prj.pages[page].symbols[sym];
+    let old = s.terminal_key();
+    let by_strip = prj.strips.get(strip).is_some_and(|d| d.levels.get(&s.label).is_some_and(|l| *l > 1));
+    let level = level.max(1);
+    prj.pages[page].symbols[sym].level = (level > 1 || by_strip).then_some(level);
+    let new = prj.pages[page].symbols[sym].terminal_key();
+    move_jumper(prj, strip, &old, &new);
+}
+
+/// Sets the level of designation `label` in the strip ([`StripData::levels`]), which
+/// its terminals without a level on their symbol take.
+pub fn set_designation_level(prj: &mut Project, strip: &str, label: &str, level: u8) {
+    let data = prj.strips.entry(strip.to_string()).or_default();
+    if level <= 1 {
+        data.levels.remove(label);
+    } else {
+        data.levels.insert(label.to_string(), level);
+    }
+}
+
+/// Puts terminal `key` (its designation, or `designation@level`) on jumper `jumper`;
+/// 0 removes it.
+pub fn set_jumper(prj: &mut Project, strip: &str, key: &str, jumper: u32) {
+    let data = prj.strips.entry(strip.to_string()).or_default();
+    if jumper == 0 {
+        data.jumpers.remove(key);
+    } else {
+        data.jumpers.insert(key.to_string(), jumper);
+    }
+}
+
+/// The jumper of key `old` after a symbol took the key `new`: moved, or copied while
+/// another symbol keeps the old key.
+fn move_jumper(prj: &mut Project, strip: &str, old: &str, new: &str) {
+    if old == new {
+        return;
+    }
+    let kept = terminals(prj, strip).iter().any(|t| t.key == old);
+    let Some(data) = prj.strips.get_mut(strip) else { return };
+    let jumper = if kept { data.jumpers.get(old).copied() } else { data.jumpers.remove(old) };
+    if let Some(j) = jumper {
+        data.jumpers.entry(new.to_string()).or_insert(j);
+    }
+}
+
 /// One row of the terminal diagram / strip editor.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Row {
@@ -237,20 +286,26 @@ pub struct Element {
     pub width: f32,
     /// Further levels of a multi-level terminal block: (level, designation).
     pub levels: Vec<(u8, String)>,
+    /// No terminal of the schematic on level 1 of the block, only on its upper levels
+    /// (levels set on the symbols): the designation of `kind` names the block alone.
+    pub bottom_free: bool,
 }
 
 impl Element {
-    /// Designation on `level` of this block (level 1 is the element's own).
+    /// Designation on `level` of this block (level 1 is the element's own, unless it is
+    /// [`Element::bottom_free`]).
     pub fn at_level(&self, level: u8) -> Option<&str> {
         match (&self.kind, level) {
+            (_, 0 | 1) if self.bottom_free => None,
             (ElementKind::Terminal(l) | ElementKind::Spare(l), 0 | 1) => Some(l),
             _ => self.levels.iter().find(|(v, _)| *v == level).map(|(_, l)| l.as_str()),
         }
     }
 
-    /// Designations of all levels of the block.
+    /// Designations of the terminals on all levels of the block.
     pub fn designations(&self) -> Vec<&str> {
         let own = match &self.kind {
+            ElementKind::Terminal(_) if self.bottom_free => None,
             ElementKind::Terminal(l) | ElementKind::Spare(l) => Some(l.as_str()),
             _ => None,
         };
@@ -258,7 +313,8 @@ impl Element {
     }
 }
 
-/// Level of a terminal (1 for single-level terminals).
+/// Level of designation `label` in the strip ([`StripData::levels`], 1 without one);
+/// a terminal with a level on its symbol has that one instead ([`Terminal::level`]).
 pub fn level(prj: &Project, strip: &str, label: &str) -> u8 {
     prj.strips.get(strip).and_then(|d| d.levels.get(label)).copied().unwrap_or(1).max(1)
 }
@@ -273,7 +329,7 @@ pub fn part_levels(part: &Part) -> u8 {
 fn accessory(prj: &Project, terminal_part: &str, key: &str, kind: ElementKind, default_width: f32) -> Option<Element> {
     let number = part_by_number(prj, terminal_part)?.tech_value(key)?.trim().to_string();
     let width = part_by_number(prj, &number).and_then(|p| p.size()).map(|s| s[0]).unwrap_or(default_width);
-    Some(Element { kind, part: number, width, levels: Vec::new() })
+    Some(Element { kind, part: number, width, levels: Vec::new(), bottom_free: false })
 }
 
 /// Product group of end bracket parts.
@@ -298,7 +354,7 @@ pub fn strip_layout(prj: &Project, strip: &str) -> Vec<Element> {
         return terminals;
     }
     let own = strip_end_bracket(prj, strip)
-        .map(|p| Element { kind: ElementKind::EndBracket, part: p.number.clone(), width: p.size().map(|s| s[0]).unwrap_or(END_BRACKET_WIDTH), levels: Vec::new() });
+        .map(|p| Element { kind: ElementKind::EndBracket, part: p.number.clone(), width: p.size().map(|s| s[0]).unwrap_or(END_BRACKET_WIDTH), levels: Vec::new(), bottom_free: false });
     let bracket = |part: &str| own.clone().or_else(|| accessory(prj, part, "End bracket", ElementKind::EndBracket, END_BRACKET_WIDTH));
     let mut out: Vec<Element> = bracket(&terminals[0].part).into_iter().collect();
     for (i, e) in terminals.iter().enumerate() {
@@ -321,7 +377,7 @@ fn terminal_elements(prj: &Project, strip: &str) -> Vec<Element> {
     let element = |kind, pe, number:Option<&str>| {
         let part = number.and_then(|n|part_by_number(prj,n)).or_else(||terminal_part(prj, strip, pe));
         let width = part.and_then(|p| p.size()).map(|s| s[0]).unwrap_or(TERMINAL_WIDTH);
-        Element { kind, part: part.map(|p| p.number.clone()).unwrap_or_default(), width, levels: Vec::new() }
+        Element { kind, part: part.map(|p| p.number.clone()).unwrap_or_default(), width, levels: Vec::new(), bottom_free: false }
     };
     let mut out: Vec<Element> = Vec::new();
     let mut max = 0u32;
@@ -347,6 +403,7 @@ fn terminal_elements(prj: &Project, strip: &str) -> Vec<Element> {
         if on_symbol {
             let mut block = element(ElementKind::Terminal(t.label.clone()), pe, number);
             block.levels.push((lv, t.key));
+            block.bottom_free = true;
             out.push(block);
             continue;
         }
@@ -490,7 +547,15 @@ pub fn strip_jumpers(prj: &Project, strip: &str) -> Vec<Jumper> {
         let span: Vec<String> = if kind == JumperKind::Wire || mixed_levels {
             elements.iter().flat_map(|e| e.designations()).filter(|d| group.iter().any(|g| g.as_str() == *d)).map(String::from).collect()
         } else {
-            elements.iter().filter_map(|e| e.at_level(level)).map(String::from).collect()
+            // A block without a terminal on level 1 still takes a tooth, named by the block.
+            elements
+                .iter()
+                .filter_map(|e| match e.at_level(level) {
+                    Some(d) => Some(d.to_string()),
+                    None if level <= 1 && e.bottom_free => Some(e.kind.title()),
+                    None => None,
+                })
+                .collect()
         };
         let broken: Vec<String> = if kind == JumperKind::Wire { Vec::new() } else { span.iter().filter(|l| !group.contains(l)).cloned().collect() };
         let first = &layout[lo].part;

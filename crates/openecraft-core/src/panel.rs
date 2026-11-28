@@ -1452,6 +1452,16 @@ pub fn refit_strip(prj: &mut Project, tag: &str, old: f32) -> usize {
     fits.len()
 }
 
+/// Runs `change` and fits terminal strip `tag`, if placed whole, to the length of its
+/// blocks after it ([`refit_strip`]): every change of the number of its blocks (levels,
+/// spare terminals, order, renumbering) goes through here, in every front end.
+pub fn refitting<R>(prj: &mut Project, tag: &str, change: impl FnOnce(&mut Project) -> R) -> R {
+    let length = crate::strips::strip_length(prj, tag);
+    let out = change(prj);
+    refit_strip(prj, tag, length);
+    out
+}
+
 /// The main part of a terminal strip: all its functions are terminals.
 pub(crate) fn is_strip_part(main: &crate::parts::Part) -> bool {
     !main.functions.is_empty() && main.functions.iter().all(|f| f.kind == FnKind::Terminal)
@@ -2339,7 +2349,7 @@ pub fn virtual_wiring(prj: &Project, conns: &[Connection]) -> (Vec<RoutedWire>, 
         let sb = &prj.pages[c.b.page].symbols[c.b.sym];
         let from = crate::netlist::pin_designation(prj, c.a);
         let to = crate::netlist::pin_designation(prj, c.b);
-        if sa.tag == sb.tag && (sa.label==sb.label || prj.symbol(&sa.sym).is_none_or(|d|d.func!=crate::symbols::Func::Terminal)
+        if sa.tag == sb.tag && (sa.terminal_key()==sb.terminal_key() || prj.symbol(&sa.sym).is_none_or(|d|d.func!=crate::symbols::Func::Terminal)
             || prj.symbol(&sb.sym).is_none_or(|d|d.func!=crate::symbols::Func::Terminal)) {
             continue; // internal connection (e.g. bridged on the device)
         }

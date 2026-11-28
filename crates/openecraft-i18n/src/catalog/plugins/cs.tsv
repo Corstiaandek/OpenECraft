@@ -915,7 +915,7 @@ Takes pages or page items out of their project option (hidden content is shown a
 Target language code	Kód cílového jazyka
 Target languages separated by commas or blanks, e.g. de, fr	Cílové jazyky oddělené čárkami nebo mezerami, např. de, fr
 Temperature rise at the roof against the middle (1 … 2)	Nárůst teploty u stropu oproti středu (1 … 2)
-Terminal designation	Označení svorky
+Terminal designation, or the key of a terminal on a level set on its symbol (3@2)	Označení svorky, nebo klíč svorky na patře nastaveném na symbolu (3@2)
 Terminal designations in strip order, separated by commas	Označení svorek v pořadí svorkovnice, oddělená čárkami
 Terminal order, levels, jumpers, spare terminals and accessories	Pořadí svorek, patra, propojky, rezervní svorky a příslušenství
 Text height in mm	Výška textu v mm

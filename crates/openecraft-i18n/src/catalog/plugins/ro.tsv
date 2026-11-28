@@ -915,7 +915,7 @@ Takes pages or page items out of their project option (hidden content is shown a
 Target language code	Cod limbă țintă
 Target languages separated by commas or blanks, e.g. de, fr	Limbi țintă separate prin virgule sau spații, de ex. de, fr
 Temperature rise at the roof against the middle (1 … 2)	Creșterea temperaturii la plafon față de mijloc (1 … 2)
-Terminal designation	Denumire bornă
+Terminal designation, or the key of a terminal on a level set on its symbol (3@2)	Denumire bornă sau cheia unei borne pe un nivel setat pe simbol (3@2)
 Terminal designations in strip order, separated by commas	Denumirile bornelor în ordinea din șir, separate prin virgule
 Terminal order, levels, jumpers, spare terminals and accessories	Ordinea bornelor, niveluri, punți, borne de rezervă și accesorii
 Text height in mm	Înălțimea textului în mm

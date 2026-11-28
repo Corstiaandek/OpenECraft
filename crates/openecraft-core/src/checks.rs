@@ -546,9 +546,9 @@ fn check_potentials(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Issue> {
 fn check_strips_and_plc(prj: &Project, nl: &Netlist) -> Vec<Issue> {
     let mut v = Vec::new();
     for (strip, data) in &prj.strips {
-        // Jumpers know a terminal by its designation or, on an upper level set on its
-        // symbol, by `designation@level`.
-        let labels: Vec<String> = crate::strips::terminals(prj, strip).into_iter().flat_map(|t| [t.label, t.key]).collect();
+        // Jumpers know a terminal by its key, as the netlist does: its designation or, on
+        // an upper level set on its symbol, `designation@level`.
+        let labels: Vec<String> = crate::strips::terminals(prj, strip).into_iter().map(|t| t.key).collect();
         for (label, j) in data.jumpers.iter().filter(|(_, j)| **j > 0) {
             if !labels.contains(label) {
                 v.push(crate::issue!(Severity::Warning, None, "{}: jumper {} on terminal {}, which is not placed", strip, j, label));

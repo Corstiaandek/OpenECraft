@@ -915,7 +915,7 @@ Takes pages or page items out of their project option (hidden content is shown a
 Target language code	Kohdekielen koodi
 Target languages separated by commas or blanks, e.g. de, fr	Kohdekielet pilkuilla tai välilyönneillä erotettuina, esim. de, fr
 Temperature rise at the roof against the middle (1 … 2)	Lämpötilan nousu katossa keskikohtaan verrattuna (1 … 2)
-Terminal designation	Riviliittimen nimitys
+Terminal designation, or the key of a terminal on a level set on its symbol (3@2)	Riviliittimen nimitys tai symboliin asetetun kerroksen riviliittimen avain (3@2)
 Terminal designations in strip order, separated by commas	Riviliittimien nimitykset riman järjestyksessä pilkuilla erotettuina
 Terminal order, levels, jumpers, spare terminals and accessories	Riviliittimien järjestys, kerrokset, sillat, varariviliittimet ja tarvikkeet
 Text height in mm	Tekstin korkeus (mm)

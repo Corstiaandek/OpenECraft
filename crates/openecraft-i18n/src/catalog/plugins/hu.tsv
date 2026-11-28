@@ -915,7 +915,7 @@ Takes pages or page items out of their project option (hidden content is shown a
 Target language code	Célnyelv kódja
 Target languages separated by commas or blanks, e.g. de, fr	Célnyelvek vesszővel vagy szóközzel elválasztva, pl. de, fr
 Temperature rise at the roof against the middle (1 … 2)	Hőmérséklet-emelkedés a tetőnél a középhez képest (1 … 2)
-Terminal designation	Sorkapocs megnevezése
+Terminal designation, or the key of a terminal on a level set on its symbol (3@2)	Sorkapocs megnevezése, vagy a szimbólumon megadott szinten lévő sorkapocs kulcsa (3@2)
 Terminal designations in strip order, separated by commas	Sorkapocs-megnevezések lécsorrendben, vesszővel elválasztva
 Terminal order, levels, jumpers, spare terminals and accessories	Sorkapocssorrend, szintek, áthidalások, tartalék sorkapcsok és tartozékok
 Text height in mm	Szövegmagasság mm-ben

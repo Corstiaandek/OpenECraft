@@ -45,7 +45,7 @@ pub static COMMANDS: &[Spec] = &[
         help: tr_const!("Sets the level (multi-level terminals) or jumper number of a terminal"),
         params: &[
             STRIP,
-            param("terminal", Kind::Str, tr_const!("Terminal designation")),
+            param("terminal", Kind::Str, tr_const!("Terminal designation, or the key of a terminal on a level set on its symbol (3@2)")),
             optional("id", Kind::Int, tr_const!("Id of one terminal symbol (see get_strip): its level and jumper then belong to that symbol alone, so terminals with the same designation on several levels can differ")),
             optional("level", Kind::Int, tr_const!("Level of a multi-level terminal (1 = bottom); upper levels sit on the block of the terminal before")),
             optional("jumper", Kind::Int, tr_const!("Jumper number (terminals with the same number are bridged); 0 removes it")),
@@ -127,7 +127,8 @@ fn get_strip(prj: &mut Project, a: &Args) -> Result<Value, String> {
                 ElementKind::EndBracket => "end_bracket",
                 ElementKind::EndPlate => "end_plate",
             };
-            json!({ "kind": kind, "terminals": e.designations(), "part": e.part, "width_mm": e.width })
+            let block = matches!(e.kind, ElementKind::Terminal(_) | ElementKind::Spare(_)).then(|| e.kind.title());
+            json!({ "kind": kind, "block": block, "terminals": e.designations(), "part": e.part, "width_mm": e.width })
         })
         .collect();
     let jumpers: Vec<Value> = strips::strip_jumpers(prj, strip)
@@ -145,40 +146,38 @@ fn get_strip(prj: &mut Project, a: &Args) -> Result<Value, String> {
 
 fn set_terminal(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let strip = a.req("strip").trim().to_string();
-    let mut terminal = a.req("terminal").trim().to_string();
+    let terminal = a.req("terminal").trim().to_string();
     let id = a.int("id").map(|v| v as u64);
-    let found = strips::terminals(prj, &strip).into_iter().find(|t| match id {
+    let list = strips::terminals(prj, &strip);
+    let found = list.iter().find(|t| match id {
         Some(id) => t.id == id && t.label == terminal,
         None => t.label == terminal || t.key == terminal,
     });
-    let Some(found) = found else {
+    let Some(found) = found.cloned() else {
         return Err(tr_fmt!("No terminal {} on strip {}", terminal, strip));
     };
     let (level, jumper) = (int_in(a, "level", 1, 9)?, int_in(a, "jumper", 0, u32::MAX.into())?);
-    let length = strips::strip_length(prj, &strip);
-    // Given the symbol, the level belongs to it alone and jumpers know it by label@level.
-    if let (Some(_), Some(l)) = (id, level) {
-        prj.pages[found.page].symbols[found.sym].level = (l > 1).then_some(l as u8);
-    }
-    if id.is_some() {
-        terminal = prj.pages[found.page].symbols[found.sym].terminal_key();
-    }
-    let data = prj.strips.entry(strip.clone()).or_default();
-    if let (None, Some(l)) = (id, level) {
-        if l <= 1 {
-            data.levels.remove(&terminal);
-        } else {
-            data.levels.insert(terminal.clone(), l as u8);
+    // The symbol given by its id, or all symbols of a key `designation@level`: their
+    // level is their own, and jumpers know them by their key.
+    let symbols: Vec<(usize, usize)> = match id {
+        Some(_) => vec![(found.page, found.sym)],
+        None if found.key == terminal && found.key != found.label => list.iter().filter(|t| t.key == terminal).map(|t| (t.page, t.sym)).collect(),
+        None => Vec::new(),
+    };
+    panel::refitting(prj, &strip, |prj| {
+        if let Some(l) = level {
+            if symbols.is_empty() {
+                strips::set_designation_level(prj, &strip, &terminal, l as u8);
+            }
+            for &(page, sym) in &symbols {
+                strips::set_symbol_level(prj, &strip, page, sym, l as u8);
+            }
         }
-    }
-    if let Some(j) = jumper {
-        if j <= 0 {
-            data.jumpers.remove(&terminal);
-        } else {
-            data.jumpers.insert(terminal.clone(), j as u32);
+        let key = if symbols.is_empty() { terminal.clone() } else { prj.pages[found.page].symbols[found.sym].terminal_key() };
+        if let Some(j) = jumper {
+            strips::set_jumper(prj, &strip, &key, j as u32);
         }
-    }
-    panel::refit_strip(prj, &strip, length);
+    });
     get_strip(prj, a)
 }
 
@@ -205,31 +204,30 @@ fn set_strip(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let strip = a.req("strip").trim().to_string();
     existing(prj, &strip)?;
     let labels: Vec<String> = strips::terminals(prj, &strip).into_iter().map(|t| t.label).collect();
-    let length = strips::strip_length(prj, &strip);
-    let data = prj.strips.entry(strip.clone()).or_default();
-    if let Some(n) = int_in(a, "spares", 0, 1000)? {
-        data.spares = n as u32;
+    let spares = int_in(a, "spares", 0, 1000)?;
+    let order: Option<Vec<String>> = a.str("order").map(|o| o.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect());
+    if let Some(unknown) = order.iter().flatten().find(|o| !labels.contains(o)) {
+        return Err(tr_fmt!("No terminal {} on strip {}", unknown, a.req("strip")));
     }
-    if let Some(auto) = a.value("automatic_accessories").and_then(Value::as_bool) {
-        data.manual_accessories = !auto;
-    }
-    if let Some(order) = a.str("order") {
-        let order: Vec<String> = order.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect();
-        if let Some(unknown) = order.iter().find(|o| !labels.contains(o)) {
-            return Err(tr_fmt!("No terminal {} on strip {}", unknown, a.req("strip")));
+    panel::refitting(prj, &strip, |prj| {
+        let data = prj.strips.entry(strip.clone()).or_default();
+        if let Some(n) = spares {
+            data.spares = n as u32;
         }
-        data.order = order;
-    }
-    panel::refit_strip(prj, &strip, length);
+        if let Some(auto) = a.value("automatic_accessories").and_then(Value::as_bool) {
+            data.manual_accessories = !auto;
+        }
+        if let Some(order) = order {
+            data.order = order;
+        }
+    });
     get_strip(prj, a)
 }
 
 fn renumber_strip(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let strip = a.req("strip").trim().to_string();
     existing(prj, &strip)?;
-    let length = strips::strip_length(prj, &strip);
-    let n = strips::renumber(prj, &strip);
-    panel::refit_strip(prj, &strip, length);
+    let n = panel::refitting(prj, &strip, |prj| strips::renumber(prj, &strip));
     let mut out = get_strip(prj, a)?;
     out["renumbered"] = json!(n);
     Ok(out)

@@ -98,3 +98,69 @@ fn a_placed_strip_follows_the_blocks_of_its_levels() {
     let prj = s.project().unwrap();
     assert!((prj.layout.enclosures[ei].item(item).unwrap().w - four).abs() < 0.01);
 }
+
+/// The demo with terminal 1 of -X1 drawn three times; returns the session and the ids
+/// of the three symbols.
+fn three_ones(prepare: impl FnOnce(&mut Project)) -> (Session, Vec<u64>) {
+    let mut prj = openecraft_core::sample::demo_project();
+    let first = strips::terminals(&prj, "-X1")[0].clone();
+    for dx in [200.0, 240.0] {
+        let id = prj.new_id();
+        let mut sym = prj.pages[first.page].symbols[first.sym].clone();
+        sym.id = id;
+        sym.pos.x += dx;
+        prj.pages[first.page].symbols.push(sym);
+    }
+    prepare(&mut prj);
+    let ids = strips::terminals(&prj, "-X1").into_iter().filter(|t| t.label == "1").map(|t| t.id).collect();
+    (with_project(prj), ids)
+}
+
+#[test]
+fn a_jumper_follows_its_terminal_to_another_level() {
+    let (mut s, ones) = three_ones(|_| {});
+    run(&mut s, "set_terminal", json!({ "strip": "-X1", "terminal": "1", "id": ones[1], "level": 2, "jumper": 4 })).unwrap();
+    run(&mut s, "set_terminal", json!({ "strip": "-X1", "terminal": "1", "id": ones[1], "level": 3 })).unwrap();
+    let jumpers = s.project().unwrap().strips["-X1"].jumpers.clone();
+    assert_eq!(jumpers.into_iter().collect::<Vec<_>>(), [("1@3".to_string(), 4)]);
+    let an = openecraft_core::analysis::Analysis::checked(s.project().unwrap());
+    assert!(!an.issues.iter().any(|i| i.message().contains("which is not placed")));
+
+    // Another symbol still on the old level keeps the jumper there, and the moved one
+    // keeps it too.
+    run(&mut s, "set_terminal", json!({ "strip": "-X1", "terminal": "1", "id": ones[2], "level": 3 })).unwrap();
+    run(&mut s, "set_terminal", json!({ "strip": "-X1", "terminal": "1", "id": ones[2], "level": 2 })).unwrap();
+    let jumpers = s.project().unwrap().strips["-X1"].jumpers.clone();
+    assert_eq!((jumpers.get("1@3"), jumpers.get("1@2")), (Some(&4), Some(&4)));
+}
+
+#[test]
+fn a_symbol_goes_back_to_level_one_under_a_level_of_the_strip() {
+    // An older project: designation 3 on level 2 by the strip.
+    let (mut s, _) = three_ones(|prj| {
+        prj.strips.entry("-X1".into()).or_default().levels.insert("3".into(), 2);
+    });
+    let three = strips::terminals(s.project().unwrap(), "-X1").into_iter().find(|t| t.label == "3").unwrap();
+    let strip = run(&mut s, "set_terminal", json!({ "strip": "-X1", "terminal": "3", "id": three.id, "level": 1 })).unwrap();
+    let row = strip["terminals"].as_array().unwrap().iter().find(|t| t["id"] == three.id).unwrap().clone();
+    assert_eq!((row["level"].clone(), row["key"].clone()), (json!(1), json!("3")));
+    assert!(strip["rail"].as_array().unwrap().iter().any(|e| e["terminals"] == json!(["3"])), "a block of its own");
+    // Without a level of the strip, level 1 leaves nothing on the symbol.
+    let (mut s, ones) = three_ones(|_| {});
+    run(&mut s, "set_terminal", json!({ "strip": "-X1", "terminal": "1", "id": ones[1], "level": 2 })).unwrap();
+    run(&mut s, "set_terminal", json!({ "strip": "-X1", "terminal": "1", "id": ones[1], "level": 1 })).unwrap();
+    let prj = s.project().unwrap();
+    assert!(prj.pages.iter().flat_map(|p| &p.symbols).all(|x| x.level.is_none()));
+}
+
+#[test]
+fn a_level_given_by_key_goes_to_its_symbols() {
+    let (mut s, ones) = three_ones(|_| {});
+    run(&mut s, "set_terminal", json!({ "strip": "-X1", "terminal": "1", "id": ones[1], "level": 2, "jumper": 6 })).unwrap();
+    let strip = run(&mut s, "set_terminal", json!({ "strip": "-X1", "terminal": "1@2", "level": 3 })).unwrap();
+    let keys: Vec<&str> = strip["terminals"].as_array().unwrap().iter().filter(|t| t["terminal"] == "1").map(|t| t["key"].as_str().unwrap()).collect();
+    assert_eq!(keys, ["1", "1", "1@3"]);
+    let data = &s.project().unwrap().strips["-X1"];
+    assert!(data.levels.is_empty(), "no level stored under a key: {:?}", data.levels);
+    assert_eq!(data.jumpers.get("1@3"), Some(&6));
+}

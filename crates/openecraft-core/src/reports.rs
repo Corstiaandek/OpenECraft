@@ -523,7 +523,9 @@ fn device_list(prj: &Project, idx: &Index) -> Table {
 }
 
 fn undrawn_panel_terminals(prj:&Project,tag:&str,number:&str,layout:&[crate::strips::Element])->usize {
-    let drawn:std::collections::BTreeSet<_>=layout.iter().flat_map(|e|e.designations()).collect();
+    // A terminal placed by hand is named by its block, also one without a terminal on level 1.
+    let blocks=layout.iter().filter_map(|e|match &e.kind {crate::strips::ElementKind::Terminal(l)|crate::strips::ElementKind::Spare(l)=>Some(l.as_str()),_=>None});
+    let drawn:std::collections::BTreeSet<_>=layout.iter().flat_map(|e|e.designations()).chain(blocks).collect();
     prj.layout.enclosures.iter().flat_map(|e|&e.items)
         .filter(|i|i.kind==panel::ItemKind::Device && i.tag==tag && i.part==number && !i.terminal.is_empty() && !drawn.contains(i.terminal.as_str()))
         .map(|i|i.terminal.as_str()).collect::<std::collections::BTreeSet<_>>().len()

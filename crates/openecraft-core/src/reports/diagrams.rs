@@ -199,7 +199,7 @@ pub(super) fn terminal_lineup(prj: &Project) -> Table {
                 ElementKind::EndBracket => (tr("End bracket"), String::new(), None),
                 ElementKind::EndPlate => (tr("End plate"), String::new(), None),
             };
-            let jumper = data.jumpers.get(&label).filter(|j| **j > 0).map(|j| j.to_string()).unwrap_or_default();
+            let jumper = e.at_level(1).and_then(|l| data.jumpers.get(l)).filter(|j| **j > 0).map(|j| j.to_string()).unwrap_or_default();
             let row = vec![
                 strip.clone(),
                 (i + 1).to_string(),

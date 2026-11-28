@@ -464,7 +464,7 @@ fn a_designation_drawn_only_on_upper_levels_is_a_block_of_its_own() {
     // of joining the block of terminal 1 before it.
     let mut prj = demo_project();
     on_levels(&mut prj, "2", Some(2), &[3]);
-    assert_eq!(blocks(&prj), [vec!["1"], vec!["2", "2@2", "2@3"], vec!["3"], vec!["PE"]]);
+    assert_eq!(blocks(&prj), [vec!["1"], vec!["2@2", "2@3"], vec!["3"], vec!["PE"]]);
     let layout = strip_layout(&prj, "-X1");
     let two = layout.iter().find(|e| e.kind == ElementKind::Terminal("2".into())).unwrap();
     assert_eq!((two.at_level(2), two.at_level(3)), (Some("2@2"), Some("2@3")));
@@ -497,7 +497,7 @@ fn renumbering_keeps_each_designation_on_its_block() {
     renumber(&mut prj, "-X1");
     let keys: Vec<String> = terminals(&prj, "-X1").into_iter().map(|t| t.key).collect();
     assert_eq!(keys, ["1", "2@2", "2@3", "3", "PE"]);
-    assert_eq!(blocks(&prj), [vec!["1"], vec!["2", "2@2", "2@3"], vec!["3"], vec!["PE"]]);
+    assert_eq!(blocks(&prj), [vec!["1"], vec!["2@2", "2@3"], vec!["3"], vec!["PE"]]);
     let jumpers = &prj.strips["-X1"].jumpers;
     assert_eq!((jumpers.get("2@2"), jumpers.get("2@3")), (Some(&3), Some(&3)));
 }
@@ -578,4 +578,45 @@ fn placed_strips_take_the_length_of_their_blocks() {
     prj.layout.enclosures[ei].items.iter_mut().find(|i| i.id == id).unwrap().w = w0 + 50.0;
     assert_eq!(crate::panel::refit_strip(&mut prj, "-X1", four + 5.2), 0);
     assert!((item(&prj).w - (w0 + 50.0)).abs() < 0.01);
+}
+
+#[test]
+fn a_jumper_by_designation_on_upper_levels_only_is_not_placed() {
+    // Terminal 2 is drawn on levels 2 and 3 only: a jumper on the bare designation 2
+    // bridges nothing.
+    let mut prj = demo_project();
+    on_levels(&mut prj, "2", Some(2), &[3]);
+    let data = prj.strips.entry("-X1".into()).or_default();
+    data.jumpers.insert("1".into(), 5);
+    data.jumpers.insert("2".into(), 5);
+    let an = crate::analysis::Analysis::checked(&prj);
+    let messages: Vec<String> = an.issues.iter().map(|i| i.message()).collect();
+    assert!(messages.iter().any(|m| m.contains("jumper 5 on terminal 2, which is not placed")), "{messages:?}");
+}
+
+#[test]
+fn a_block_drawn_only_on_upper_levels_has_no_terminal_on_level_one() {
+    let mut prj = demo_project();
+    on_levels(&mut prj, "2", Some(2), &[3]);
+    let layout = strip_layout(&prj, "-X1");
+    let two = layout.iter().find(|e| e.kind == ElementKind::Terminal("2".into())).unwrap();
+    assert!(two.bottom_free);
+    assert_eq!((two.designations(), two.at_level(1)), (vec!["2@2", "2@3"], None));
+    assert_eq!(two.kind.title(), "2", "the designation still names the block");
+    // A plug-in jumper on level 1 across it breaks off the tooth at block 2.
+    let data = prj.strips.entry("-X1".into()).or_default();
+    data.jumpers.insert("1".into(), 5);
+    data.jumpers.insert("3".into(), 5);
+    let j = strip_jumpers(&prj, "-X1").into_iter().find(|j| j.number == 5).unwrap();
+    assert_eq!((j.span.len(), j.broken.clone()), (3, vec!["2".to_string()]));
+    // A terminal placed by hand for block 2 is the block, not one more terminal.
+    let (ei, _) = prj.layout.find_device("-X1").unwrap();
+    let mut single = prj.layout.enclosures[ei].items.iter().find(|i| i.tag == "-X1").unwrap().clone();
+    let before = crate::analysis::Analysis::checked(&prj).report(&prj, ReportKind::BillOfMaterials).unwrap().rows.clone();
+    single.id = prj.new_id();
+    single.terminal = "2".into();
+    single.part = two.part.clone();
+    prj.layout.enclosures[ei].items.push(single);
+    let after = crate::analysis::Analysis::checked(&prj).report(&prj, ReportKind::BillOfMaterials).unwrap().rows.clone();
+    assert_eq!(before, after);
 }
