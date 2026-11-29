@@ -5,6 +5,13 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.4] - unreleased
 
+- **Lower title blocks:** a plot frame sets the height it keeps for its title block
+  (*Title block height* in the frame dialog, `set_frame --title_height`; 0 keeps the
+  standard 32 mm). A one-row title block of 16 mm sits on the bottom border and the
+  drawing area reaches down to it, instead of floating 16 mm higher. The check *Title
+  blocks and plot frames* warns when a title block is taller than its frame keeps, and
+  `list_title_blocks` gives the height of every title block and the height every frame
+  keeps.
 - **Installation plan pages of existing buildings from the page view:** *Start › New
   page › New installation plan page* lists the levels of the buildings that have rooms
   and adds the page of one of them, or with *All levels of …* a page for every level
