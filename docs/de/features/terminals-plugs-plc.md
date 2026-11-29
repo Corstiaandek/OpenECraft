@@ -22,46 +22,54 @@ einen Schalter für das automatische Zubehör.
 **Etagenklemmen**: Eine Klemme auf Etage 2 oder höher sitzt auf dem Block der
 Klemme davor (ein Artikel je Block, technische Daten `Levels: 2`); der Klemmenplan
 listet jede Etage, der Aufbau auf der Schiene und die Stückliste zählen Blöcke,
-und die Prüfung meldet mehr Etagen, als der Artikel hat. Die Etage ist eine Eigenschaft der Klemme: standardmäßig gehört sie zur Bezeichnung
-(`set_terminal` mit `level`), sie lässt sich aber am Klemmensymbol selbst setzen
-(`set_terminal` mit `id`, der Symbol-Id aus `get_strip`, oder das Feld `level` des
-Symbols in der Projektdatei), sodass Klemmen mit derselben Bezeichnung auf mehreren
-Etagen, wie auf Zeichnungen, in denen jede Etage eines Blocks `3` heißt, eigene Klemmen
-bleiben: jede ist im Netz eine eigene Klemme unter ihrem Schlüssel (der Bezeichnung oder
-`3@2` auf Etage 2), die Leiste führt sie auf dem Block ihrer Bezeichnung (eine
-Bezeichnung, ein Block; ein Block, der nur auf seinen oberen Etagen gezeichnet ist,
-führt nur diese, seine Etage 1 ist frei, und `get_strip` nennt den Block in `block`),
-und die Verweise (Verbindungsliste, Klemmenanschlussplan, Klemmenplan, KiCad-Netzliste,
-Suche, Tabelle der Klemmen) nennen die oberen `-X1:3@2`. Eine Brücke gehört zum
-Schlüssel einer Klemme (`set_terminal` mit `jumper`, über `id` oder den Schlüssel) und
-überbrückt genau die Klemmen ihrer Schlüssel, auch auf einer Etage über mehrere Blöcke.
-Eine Klemme, die auf eine andere Etage geht, nimmt ihre Brücke mit, es sei denn, ein
-anderes Symbol behält den alten Schlüssel: dann bleibt die Brücke dort, sodass keine
-Brücke ungefragt zwei Etagen verbindet. Eine Etage, die eine andere Klemme der Bezeichnung schon hat, am Symbol oder durch die
-Leiste, wird abgelehnt, ebenso der Schlüssel einer anderen Klemme in der Tabelle der
-Klemmen: beide wären eine Klemme (die Prüfung meldet denselben Schlüssel zweimal
-gezeichnet und eine Bezeichnung zweimal auf einer Etage). Nur mit dem Schlüssel (`terminal` `3@2`, ohne `id`) geht die Etage an alle Symbole
-dieses Schlüssels (eine Bezeichnung, die nur auf oberen Etagen gezeichnet ist, ist kein
-Schlüssel); `level` 1 mit `id` setzt ein Symbol auch dann auf
-Etage 1 zurück, wenn die Leiste eine Etage für seine Bezeichnung hat. Im Fenster
-Klemmenleisten gehört die Brückenspalte zu jeder Zeile, die Etage geht an das Symbol,
-wenn eine Klemme der Bezeichnung ihre Etage am Symbol hat, das Verschieben einer Zeile
-verschiebt ihren ganzen Block, und das Umbenennen einer Klemme (dort, in der Tabelle der Klemmen oder in den
-Eigenschaften) nimmt ihre Brücke und ihre Etage mit. Die Eigenschaften eines
-Klemmensymbols setzen seine Etage (*Klemmenetage*); dort und in der Tabelle der Klemmen
-ist ein getipptes `3@2` Bezeichnung und Etage, und eine andere Etage als 2 bis 9 nach
-`@` wird abgelehnt. Umnummerieren
-und Kopieren eines Blocks halten seine Etagen unter einer Nummer; die Revisionsliste
-nennt eine geänderte Etage. Eine im Aufbauplan platzierte Leiste nimmt die neue Länge
-an, wenn ein Befehl (`set_terminal`, `set_strip`, `renumber_strip`), das Fenster
-Klemmenleisten, die Tabelle der Klemmen oder die Eigenschaften die Zahl ihrer Blöcke
-ändern, sodass jeder Block die Breite seines
-Artikels behält (eine von Hand verlängerte oder gekürzte Leiste behält ihre Länge). Im
-Aufbauplan landen die oberen Etagen auf den Anschlusspunkten ihres Blocks (Artikel haben
-keine Punkte je Etage), und ein Draht zwischen zwei Etagen einer Bezeichnung wird wie
-einer zwischen zwei Klemmen der Leiste behandelt: offen, solange die Leiste nicht
-platziert ist, nicht durch die Kanäle verlegt, sobald sie es ist. Ohne Etage an den
-Symbolen ändert sich nichts. **Brückenarten**: Steckbrücken
+und die Prüfung meldet mehr Etagen, als der Artikel hat. Die Etagen einer Bezeichnung kommen von einer von zwei Stellen. Durch die Leiste
+(`set_terminal` mit `level`, ohne `id`) sitzt eine Klemme auf dem Block der Klemme davor,
+wie Etagenklemmen es immer taten. An den Symbolen (`set_terminal` mit `id`, der Symbol-Id
+aus `get_strip`, oder das Feld `level` des Symbols in der Projektdatei) sitzt eine Klemme
+auf dem Block ihrer eigenen Bezeichnung, sodass Klemmen mit derselben Bezeichnung auf
+mehreren Etagen, wie auf Zeichnungen, in denen jede Etage eines Blocks `3` heißt, eigene
+Klemmen bleiben: jede ist im Netz eine eigene Klemme unter ihrem Schlüssel (der
+Bezeichnung oder `3@2` auf Etage 2; Etage 1 ist keine eigene Etage), die Leiste führt sie
+auf dem Block ihrer Bezeichnung (eine Bezeichnung, ein Block; ein Block, der nur auf
+seinen oberen Etagen gezeichnet ist, führt nur diese, seine Etage 1 ist frei, und
+`get_strip` nennt den Block in `block`), und die Verweise (Verbindungsliste,
+Klemmenanschlussplan, Klemmenplan, KiCad-Netzliste, Suche, Tabelle der Klemmen) nennen
+die oberen `-X1:3@2`. Eine Bezeichnung nutzt eine Stelle zur Zeit: eine Änderung, die
+beide mischen würde, wird abgelehnt und sagt, welche in Gebrauch ist. Ein Schlüssel, den
+eine andere Klemme schon hat, wird ebenfalls abgelehnt, denn beide wären eine Klemme. Die
+Prüfung meldet, was eine Projektdatei noch enthalten kann: einen zweimal gezeichneten
+Schlüssel, eine Bezeichnung mit Etagen von beiden Stellen, einen Block mit zwei Klemmen
+auf einer Etage, eine Etage über 9. Eine Brücke gehört zum Schlüssel einer Klemme
+(`set_terminal` mit `jumper`, über `id` oder den Schlüssel) und überbrückt genau die
+Klemmen ihrer Schlüssel, auch auf einer Etage über mehrere Blöcke; sie geht mit, wenn
+ihre Klemme einen anderen Schlüssel bekommt, es sei denn, ein anderes Symbol behält den
+alten Schlüssel, sodass keine Brücke ungefragt zwei Etagen verbindet. Nur mit dem
+Schlüssel (`terminal` `3@2`, ohne `id`) geht die Etage an alle Symbole dieses
+Schlüssels; eine Bezeichnung, die nur auf oberen Etagen gezeichnet ist, ist kein
+Schlüssel. Die Tabelle der Klemmen (ihre Klemmenspalte), die Eigenschaften
+(*Klemmennummer* nimmt einen Schlüssel wie `3@2`) und `place_symbol` / `update_symbol`
+(die Beschriftung einer Klemme) ändern Bezeichnung und Etage in einem Schritt: alles
+wird zuerst geprüft, und eine abgelehnte Änderung lässt das Projekt, wie es war; eine
+Etage nach `@` ist 2 bis 9. Das Fenster Klemmenleisten und das Feld *Klemmenetage* der
+Eigenschaften setzen eine Etage nach derselben Regel: durch die Leiste, wenn die
+Bezeichnung ihre Etage von der Leiste hat oder einmal ohne Etagen gezeichnet ist, an
+den Symbolen, wenn sie Etagen an ihren Symbolen hat oder mehr als einmal gezeichnet ist.
+Das Umbenennen einer Klemme nimmt ihre Brücke und ihre Etage der Leiste mit. In einer
+Leiste mit Etagen an ihren Symbolen verschiebt das Verschieben einer Zeile im Fenster
+Klemmenleisten ihren ganzen Block; in einer Leiste ohne sie tauscht eine Zeile den Platz
+mit der nächsten, wie bisher. Umnummerieren und Kopieren eines Blocks halten seine
+Etagen unter einer Nummer; die Revisionsliste nennt eine geänderte Etage. Eine im
+Aufbauplan als Ganzes platzierte Leiste nimmt die neue Länge an, wenn Etagen,
+Bezeichnungen oder die Reihenfolge die Zahl ihrer Blöcke ändern (`set_terminal`,
+`set_strip` mit `order`, `renumber_strip`, das Fenster Klemmenleisten, die Tabelle der
+Klemmen, die Eigenschaften), sodass jeder Block die Breite seines Artikels behält;
+Reserveklemmen, Zubehör und Klemmen, die auf den Seiten hinzugefügt, gelöscht, eingefügt
+oder in eine andere Leiste verschoben werden, lassen ihre Länge, wie sie ist, ebenso eine
+von Hand verlängerte oder gekürzte Leiste. Im Aufbauplan landen die oberen Etagen auf den
+Anschlusspunkten ihres Blocks (Artikel haben keine Punkte je Etage), und ein Draht
+zwischen zwei Etagen einer Bezeichnung wird wie einer zwischen zwei Klemmen der Leiste
+behandelt: offen, solange die Leiste nicht platziert ist, nicht durch die Kanäle verlegt,
+sobald sie es ist. Ohne Etagen an den Symbolen ändert sich nichts. **Brückenarten**: Steckbrücken
 (technische Daten `Jumper`), Sattelbrücken (`Saddle jumper`) und Drahtbrücken (jede
 Etage, kein Artikel); Steck- und Sattelbrücken müssen auf einer Etage bleiben. Befehle:
 `list_strips`, `get_strip`, `set_terminal`, `set_jumper_kind`, `set_strip`,

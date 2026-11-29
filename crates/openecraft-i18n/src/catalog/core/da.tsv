@@ -2098,6 +2098,7 @@ yellow	gul
 {}: actuator {} is {} mm above the floor, recommended {} … {} mm	{}: betjeningselement {} er {} mm over gulvet, anbefalet {} … {} mm
 {}: air-termination rod {} stands off the roofs	{}: fangstang {} står uden for tagene
 {}: auxiliary function(s) without main function	{}: hjælpefunktion(er) uden hovedfunktion
+{}: block {} has two terminals on level {}	{}: blok {} har to klemmer på etage {}
 {}: breaking capacity {} kA below the short-circuit current {} kA	{}: Brydeevnen {} kA er under kortslutningsstrømmen {} kA
 {}: cable duct at {} mm filled {} % (limit {} %)	{}: Kabelkanal ved {} mm fyldt {} % (grænse {} %)
 {}: cable duct at {} mm too small: its {} wires cannot be routed side by side	{}: kabelkanal ved {} mm for lille: dens {} ledere kan ikke trækkes side om side
@@ -2135,7 +2136,6 @@ yellow	gul
 {}: jumper {} needs {} poles, the longest jumper part has {}	{}: Broen {} kræver {} poler, den længste broartikel har {}
 {}: jumper {} on terminal {}, which is not placed	{}: bro {} på klemme {}, som ikke er placeret
 {}: lets through {} A²s, cable {} withstands {} A²s	{}: slipper {} A²s igennem, kablet {} tåler {} A²s
-{}: level {} of terminal {} is taken by another symbol	{}: etage {} på klemme {} er allerede optaget af et andet symbol
 {}: linked electrical device {} is not in the schematic	{}: Den tilknyttede elektriske enhed {} er ikke i diagrammet
 {}: linked fluid device is not in the schematic	{}: Den tilknyttede fluidenhed er ikke i diagrammet
 {}: linked to several fluid devices ({})	{}: tilknyttet flere fluidenheder ({})
@@ -2179,7 +2179,10 @@ yellow	gul
 {}: string {} of PV array {}: {} has only {} MPP trackers	{}: streng {} i solcelleanlæg {}: {} har kun {} MPP-trackere
 {}: string {} of PV array {}: {} is no device with PV input data	{}: streng {} i solcelleanlæg {}: {} er ingen enhed med PV-indgangsdata
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: klemme {} findes allerede; et andet symbol på den etage ville være den samme klemme
-{}: terminal {} is on level {} twice	{}: klemme {} står to gange på etage {}
+{}: terminal {} has its level from the strip; change it there (set_terminal without id), or set it to 1 first	{}: klemme {} har sin etage fra rækken; ændr den der (set_terminal uden id) eller sæt den først til 1
+{}: terminal {} has its levels on its symbols; change them there	{}: klemme {} har sine etager på sine symboler; ændr dem der
+{}: terminal {} has level {}; levels go from 1 to 9	{}: klemme {} har etage {}; etager går fra 1 til 9
+{}: terminal {} has levels both from the strip and on its symbols	{}: klemme {} har etager både fra rækken og på sine symboler
 {}: terminal {} is on level {}, but no terminal block is before it	{}: klemme {} er på etage {}, men der er ingen klemmeblok foran den
 {}: terminal {} uses {} levels, its part {} has {}	{}: klemme {} bruger {} etager, dens artikel {} har {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: klemmer {} er {} mm over gulvet, mindst {} mm påkrævet

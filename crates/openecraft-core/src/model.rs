@@ -1167,10 +1167,11 @@ impl SymbolInst {
     }
 }
 
-/// The level of a terminal symbol in a project file: 0 is no level.
+/// The level of a terminal symbol in a project file: 0 and 1 are no level of its own
+/// (level 1 is the bottom of the block of its designation).
 fn terminal_level<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<u8>, D::Error> {
     let level: Option<u8> = serde::Deserialize::deserialize(d)?;
-    Ok(level.filter(|l| *l > 0))
+    Ok(level.filter(|l| *l > 1))
 }
 
 impl Default for SymbolInst {

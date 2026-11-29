@@ -161,6 +161,7 @@ pub fn symbol_json(symbols: &Symbols, s: &SymbolInst) -> Value {
         "symbol": s.sym,
         "tag": s.tag,
         "label": s.label,
+        "level": s.level,
         "function_text": s.function_text,
         "x": s.pos.x,
         "y": s.pos.y,

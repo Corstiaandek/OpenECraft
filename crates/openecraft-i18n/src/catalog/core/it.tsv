@@ -2098,6 +2098,7 @@ yellow	giallo
 {}: actuator {} is {} mm above the floor, recommended {} … {} mm	{}: l'attuatore {} è a {} mm dal pavimento, consigliati {} … {} mm
 {}: air-termination rod {} stands off the roofs	{}: l'asta di captazione {} è fuori dai tetti
 {}: auxiliary function(s) without main function	{}: funzioni ausiliarie senza funzione principale
+{}: block {} has two terminals on level {}	{}: il blocco {} ha due morsetti al livello {}
 {}: breaking capacity {} kA below the short-circuit current {} kA	{}: potere di interruzione {} kA inferiore alla corrente di cortocircuito {} kA
 {}: cable duct at {} mm filled {} % (limit {} %)	{}: canalina a {} mm riempita al {} % (limite {} %)
 {}: cable duct at {} mm too small: its {} wires cannot be routed side by side	{}: canalina a {} mm troppo piccola: i suoi {} fili non possono essere posati uno accanto all'altro
@@ -2135,7 +2136,6 @@ yellow	giallo
 {}: jumper {} needs {} poles, the longest jumper part has {}	{}: il ponticello {} richiede {} poli, l'articolo ponticello più lungo ne ha {}
 {}: jumper {} on terminal {}, which is not placed	{}: ponticello {} sul morsetto {}, che non è posizionato
 {}: lets through {} A²s, cable {} withstands {} A²s	{}: lascia passare {} A²s, il cavo {} sopporta {} A²s
-{}: level {} of terminal {} is taken by another symbol	{}: il livello {} del morsetto {} è già occupato da un altro simbolo
 {}: linked electrical device {} is not in the schematic	{}: il dispositivo elettrico collegato {} non è nello schema
 {}: linked fluid device is not in the schematic	{}: il dispositivo fluidico collegato non è nello schema
 {}: linked to several fluid devices ({})	{}: collegato a più dispositivi fluidici ({})
@@ -2179,7 +2179,10 @@ yellow	giallo
 {}: string {} of PV array {}: {} has only {} MPP trackers	{}: stringa {} del campo fotovoltaico {}: {} ha solo {} inseguitori MPP
 {}: string {} of PV array {}: {} is no device with PV input data	{}: stringa {} del campo fotovoltaico {}: {} non è un dispositivo con dati di ingresso FV
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: il morsetto {} esiste già; un secondo simbolo su quel livello sarebbe lo stesso morsetto
-{}: terminal {} is on level {} twice	{}: il morsetto {} è due volte al livello {}
+{}: terminal {} has its level from the strip; change it there (set_terminal without id), or set it to 1 first	{}: il morsetto {} prende il livello dalla morsettiera; cambialo lì (set_terminal senza id) o prima mettilo a 1
+{}: terminal {} has its levels on its symbols; change them there	{}: il morsetto {} ha i livelli sui suoi simboli; cambiali lì
+{}: terminal {} has level {}; levels go from 1 to 9	{}: il morsetto {} ha il livello {}; i livelli vanno da 1 a 9
+{}: terminal {} has levels both from the strip and on its symbols	{}: il morsetto {} ha livelli sia dalla morsettiera sia sui suoi simboli
 {}: terminal {} is on level {}, but no terminal block is before it	{}: il morsetto {} è sul livello {}, ma prima di esso non c'è alcun blocco morsetti
 {}: terminal {} uses {} levels, its part {} has {}	{}: il morsetto {} usa {} livelli, il suo articolo {} ne ha {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: i morsetti {} sono a {} mm dal pavimento, sono richiesti almeno {} mm

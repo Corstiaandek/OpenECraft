@@ -1453,13 +1453,21 @@ pub fn refit_strip(prj: &mut Project, tag: &str, old: f32) -> usize {
 }
 
 /// Runs `change` and fits terminal strip `tag`, if placed whole, to the length of its
-/// blocks after it ([`refit_strip`]): every change of the number of its blocks (levels,
-/// spare terminals, order, renumbering) goes through here, in every front end.
+/// blocks after it ([`refit_strip`]): the changes of levels, designations, order and
+/// numbering go through here in every front end.
 pub fn refitting<R>(prj: &mut Project, tag: &str, change: impl FnOnce(&mut Project) -> R) -> R {
     let length = crate::strips::strip_length(prj, tag);
     let out = change(prj);
     refit_strip(prj, tag, length);
     out
+}
+
+/// Gives terminal symbol `id` of strip `tag` the key `key` ([`crate::strips::set_key`])
+/// and fits the strip, if placed whole, to its blocks: the one way the front ends change
+/// the designation or level of a terminal symbol. A refused change leaves everything as
+/// it was.
+pub fn set_terminal_key(prj: &mut Project, tag: &str, id: u64, key: &str) -> Result<bool, String> {
+    refitting(prj, tag, |prj| crate::strips::set_key(prj, tag, id, key))
 }
 
 /// The main part of a terminal strip: all its functions are terminals.

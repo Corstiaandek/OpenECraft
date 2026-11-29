@@ -209,18 +209,18 @@ fn set_strip(prj: &mut Project, a: &Args) -> Result<Value, String> {
     if let Some(unknown) = order.iter().flatten().find(|o| !labels.contains(o)) {
         return Err(tr_fmt!("No terminal {} on strip {}", unknown, a.req("strip")));
     }
-    panel::refitting(prj, &strip, |prj| {
-        let data = prj.strips.entry(strip.clone()).or_default();
-        if let Some(n) = spares {
-            data.spares = n as u32;
-        }
-        if let Some(auto) = a.value("automatic_accessories").and_then(Value::as_bool) {
-            data.manual_accessories = !auto;
-        }
-        if let Some(order) = order {
-            data.order = order;
-        }
-    });
+    // Spare terminals and accessories leave a placed strip as long as it is; a new order
+    // can change which terminals share a block, and refits it.
+    let data = prj.strips.entry(strip.clone()).or_default();
+    if let Some(n) = spares {
+        data.spares = n as u32;
+    }
+    if let Some(auto) = a.value("automatic_accessories").and_then(Value::as_bool) {
+        data.manual_accessories = !auto;
+    }
+    if let Some(order) = order {
+        panel::refitting(prj, &strip, |prj| prj.strips.entry(strip.clone()).or_default().order = order);
+    }
     get_strip(prj, a)
 }
 

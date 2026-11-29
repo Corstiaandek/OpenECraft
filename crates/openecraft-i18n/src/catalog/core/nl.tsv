@@ -2098,6 +2098,7 @@ yellow	geel
 {}: actuator {} is {} mm above the floor, recommended {} … {} mm	{}: bedieningselement {} ligt {} mm boven de vloer, aanbevolen {} … {} mm
 {}: air-termination rod {} stands off the roofs	{}: opvangstaaf {} staat naast de daken
 {}: auxiliary function(s) without main function	{}: hulpfunctie(s) zonder hoofdfunctie
+{}: block {} has two terminals on level {}	{}: blok {} heeft twee klemmen op etage {}
 {}: breaking capacity {} kA below the short-circuit current {} kA	{}: uitschakelvermogen {} kA lager dan de kortsluitstroom {} kA
 {}: cable duct at {} mm filled {} % (limit {} %)	{}: kabelgoot bij {} mm voor {} % gevuld (grenswaarde {} %)
 {}: cable duct at {} mm too small: its {} wires cannot be routed side by side	{}: kabelgoot bij {} mm te klein: de {} draden kunnen niet naast elkaar worden gelegd
@@ -2135,7 +2136,6 @@ yellow	geel
 {}: jumper {} needs {} poles, the longest jumper part has {}	{}: brug {} heeft {} polen nodig, het langste brugartikel heeft er {}
 {}: jumper {} on terminal {}, which is not placed	{}: brug {} op klem {}, die niet is geplaatst
 {}: lets through {} A²s, cable {} withstands {} A²s	{}: laat {} A²s door, kabel {} verdraagt {} A²s
-{}: level {} of terminal {} is taken by another symbol	{}: etage {} van klem {} is al bezet door een ander symbool
 {}: linked electrical device {} is not in the schematic	{}: gekoppeld elektrisch apparaat {} staat niet in het schema
 {}: linked fluid device is not in the schematic	{}: gekoppeld vloeistoftechnisch apparaat staat niet in het schema
 {}: linked to several fluid devices ({})	{}: gekoppeld aan meerdere vloeistoftechnische apparaten ({})
@@ -2179,7 +2179,10 @@ yellow	geel
 {}: string {} of PV array {}: {} has only {} MPP trackers	{}: string {} van PV-veld {}: {} heeft maar {} MPP-trackers
 {}: string {} of PV array {}: {} is no device with PV input data	{}: string {} van PV-veld {}: {} is geen apparaat met PV-ingangsgegevens
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: klem {} bestaat al; een tweede symbool op die etage zou dezelfde klem zijn
-{}: terminal {} is on level {} twice	{}: klem {} staat twee keer op etage {}
+{}: terminal {} has its level from the strip; change it there (set_terminal without id), or set it to 1 first	{}: klem {} heeft zijn etage van de strook; wijzig die daar (set_terminal zonder id) of zet hem eerst op 1
+{}: terminal {} has its levels on its symbols; change them there	{}: klem {} heeft zijn etages op zijn symbolen; wijzig ze daar
+{}: terminal {} has level {}; levels go from 1 to 9	{}: klem {} heeft etage {}; etages lopen van 1 tot 9
+{}: terminal {} has levels both from the strip and on its symbols	{}: klem {} heeft etages zowel van de strook als op zijn symbolen
 {}: terminal {} is on level {}, but no terminal block is before it	{}: klem {} ligt op etage {}, maar er staat geen klemblok voor
 {}: terminal {} uses {} levels, its part {} has {}	{}: klem {} gebruikt {} etages, het artikel {} ervan heeft er {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: klemmen {} liggen {} mm boven de vloer, minimaal {} mm vereist

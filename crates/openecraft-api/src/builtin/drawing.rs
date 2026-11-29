@@ -10,6 +10,7 @@ use openecraft_core::fluid::Medium;
 use openecraft_core::geom::{p, P, GRID};
 use openecraft_core::model::*;
 use openecraft_core::ops::{self, PlaceCtx};
+use openecraft_core::panel;
 use openecraft_core::parts;
 use openecraft_core::symbols::{self, Anchor, Func, SymbolRef};
 use openecraft_core::symlib::Symbols;
@@ -567,15 +568,16 @@ fn pin_list(text: &str) -> Vec<String> {
     text.split(',').map(|s| s.trim().to_string()).collect()
 }
 
-/// Applies the optional symbol parameters shared by `place_symbol` and `update_symbol`.
-fn apply_symbol_params(s: &mut SymbolInst, a: &Args) -> Result<(), String> {
+/// Applies the optional symbol parameters shared by `place_symbol` and `update_symbol`;
+/// the label of a terminal is its key, given by [`terminal_label`] instead.
+fn apply_symbol_params(s: &mut SymbolInst, a: &Args, terminal: bool) -> Result<(), String> {
     if let Some(rot) = rotation(a)? {
         s.rot = rot;
     }
     if let Some(m) = a.value("mirror").and_then(Value::as_bool) {
         s.mirror = m;
     }
-    if let Some(l) = a.str("label") {
+    if let Some(l) = a.str("label").filter(|_| !terminal) {
         s.label = l.into();
     }
     if let Some(t) = a.str("function_text") {
@@ -585,6 +587,16 @@ fn apply_symbol_params(s: &mut SymbolInst, a: &Args) -> Result<(), String> {
         s.pins = pin_list(pins);
     }
     Ok(())
+}
+
+/// The label given for a terminal symbol is its key (`3`, `3@2`): designation and level
+/// through `panel::set_terminal_key`, so that its jumper, its strip and the other
+/// terminals of the strip stay right.
+fn terminal_label(prj: &mut Project, page: usize, id: u64, a: &Args) -> Result<(), String> {
+    let Some(key) = a.str("label") else { return Ok(()) };
+    let Some(s) = prj.pages[page].symbols.iter().find(|s| s.id == id) else { return Ok(()) };
+    let tag = s.tag.clone();
+    panel::set_terminal_key(prj, &tag, id, key).map(|_| ())
 }
 
 fn wire_policy(value:&str)->Result<Option<bool>,String> {
@@ -751,10 +763,18 @@ fn place_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
         }
         sym.tag = tag.into();
     }
-    apply_symbol_params(&mut sym, a)?;
-    let out = symbol_json(&symbols, &sym);
+    let terminal = def.func == Func::Terminal;
+    apply_symbol_params(&mut sym, a, terminal)?;
     let plc_tag = def.plc_channel.as_ref().map(|_| sym.tag.clone());
+    let id = sym.id;
     prj.pages[i].symbols.push(sym);
+    if terminal {
+        if let Err(e) = terminal_label(prj, i, id, a) {
+            prj.pages[i].symbols.pop();
+            return Err(e);
+        }
+    }
+    let out = symbol_json(&symbols, prj.pages[i].symbols.last().expect("placed"));
     if let Some(tag) = plc_tag {
         parts::link_unassigned_plc_parts(prj, &parts::PartsDb { parts: Vec::new() }, Some(&tag));
     }
@@ -862,6 +882,9 @@ fn update_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
         ops::check_tag(tag)?;
     }
     let rot = rotation(a)?;
+    // A terminal whose key is refused is left as it was.
+    let terminal = prj.pages[i].symbols.iter().find(|x| x.id == id).and_then(|x| symbols.get(&x.sym)).is_some_and(|d| d.func == Func::Terminal);
+    let backup = (terminal && a.str("label").is_some()).then(|| prj.clone());
     // Scaled before it moves: a symbol that cannot be scaled is left as it is.
     if let Some(factor) = num_in(a, "scale", openecraft_core::symlib::SCALE_RANGE.0, openecraft_core::symlib::SCALE_RANGE.1)? {
         ops::set_symbol_scale(prj, i, id, factor)?;
@@ -878,7 +901,16 @@ fn update_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
     if let Some(tag) = a.str("tag") {
         sym.tag = tag.into();
     }
-    apply_symbol_params(sym, a)?;
+    apply_symbol_params(sym, a, terminal)?;
+    if terminal {
+        if let Err(e) = terminal_label(prj, i, id, a) {
+            if let Some(b) = backup {
+                *prj = b;
+            }
+            return Err(e);
+        }
+    }
+    let sym = prj.pages[i].symbols.iter().find(|x| x.id == id).ok_or_else(|| tr_fmt!("No symbol with id {}", id))?;
     Ok(symbol_json(&symbols, sym))
 }
 

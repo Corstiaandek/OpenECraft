@@ -568,7 +568,6 @@ No safety function {}	安全機能 {} はありません
 No source {}	電源 {} がありません
 No standard size of {} holds the layout of {}	{} の標準サイズには {} のレイアウトが収まりません
 No terminal strip {}	端子台 {} がありません
-No terminal {} on strip {}	端子台 {1} に端子 {0} がありません
 No text with id {}	ID {} のテキストがありません
 No three wires meet at {} / {} mm: give the direction of the stem	{} / {} mm に3本の接続線が交わっていません：軸の方向を指定してください
 No title block named {}	{} という名前の表題欄はありません

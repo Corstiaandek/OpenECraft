@@ -656,33 +656,12 @@ fn set(prj: &mut Project, open: &Netlist, kind: TableKind, key: &str, column: us
 }
 
 /// The terminal column holds the key of a terminal (`3`, or `3@2` on a level set on its
-/// symbol): a new designation takes the jumper, the order and the level of the strip
-/// along ([`crate::strips::relabel`]), and a key with a level, or without one where the
-/// symbol had its own, sets the level of the symbol.
+/// symbol), changed by [`crate::panel::set_terminal_key`]: designation, level, jumper
+/// and order in one step, refused as a whole.
 fn set_terminal_key(prj: &mut Project, pi: usize, si: usize, value: &str) -> Result<bool, String> {
     let s = &prj.pages[pi].symbols[si];
-    if s.terminal_key() == value {
-        return Ok(false);
-    }
-    let (label, level) = crate::strips::parse_key(value)?;
-    let (tag, own, before) = (s.tag.clone(), s.level.is_some(), (s.clone(), prj.strips.get(&s.tag).cloned()));
-    let length = crate::strips::strip_length(prj, &tag);
-    if label != s.label {
-        crate::strips::relabel(prj, &tag, pi, si, label);
-    }
-    if level.is_some() || own {
-        if let Err(e) = crate::strips::set_symbol_level(prj, &tag, pi, si, level.unwrap_or(1)) {
-            prj.pages[pi].symbols[si] = before.0;
-            match before.1 {
-                Some(d) => prj.strips.insert(tag, d),
-                None => prj.strips.remove(&tag),
-            };
-            return Err(e);
-        }
-    }
-    // A placed strip takes the length of its blocks after the change.
-    crate::panel::refit_strip(prj, &tag, length);
-    Ok(true)
+    let (tag, id) = (s.tag.clone(), s.id);
+    crate::panel::set_terminal_key(prj, &tag, id, value)
 }
 
 /// The locked check of terminals needs the page; done here so `set` stays one match.

@@ -21,40 +21,49 @@ switch for the automatic accessories.
 **Multi-level terminals**: a terminal on level 2 or higher sits on the block of the
 terminal before it (one part per block, tech data `Levels: 2`); the terminal
 diagram lists every level, the rail layout and the bill of materials count blocks,
-and the check reports more levels than the part has. The level is a property of the terminal: by default it belongs to the designation
-(`set_terminal` with `level`), but it can be set on the terminal symbol itself
-(`set_terminal` with `id`, the symbol id from `get_strip`, or the `level` field of the
-symbol in the project file), so that terminals with the same designation on several
-levels, as on drawings where every level of a block is called `3`, stay terminals of
-their own: each is its own terminal in the netlist under its key (the designation, or
-`3@2` on level 2), the strip lists it on the block of its designation (one designation,
-one block; a block drawn only on its upper levels lists only those, its level 1 is
-free, and `get_strip` names the block in `block`), and the references (connection list,
-terminal connection diagram, terminal diagram, KiCad netlist, search, terminals table)
-call the upper ones `-X1:3@2`. A jumper belongs to the key of a terminal (`set_terminal`
-with `jumper`, by `id` or by the key) and bridges exactly the terminals of its keys,
-also on one level across blocks. A terminal moved to another level takes its jumper
-along, unless another symbol keeps the old key: then the jumper stays there, so that no
-jumper comes to bridge two levels. A level that another terminal of the designation has already, by its symbol or by the
-strip, is refused, as is the key of another terminal in the terminals table: the two
-would be one terminal (the check reports the same key drawn twice, and a designation on
-one level twice). Given the key alone (`terminal` `3@2`, no `id`), the level goes to all symbols of that
-key (a designation drawn only on upper levels is no key); `level` 1
-with `id` puts a symbol back on level 1 also where the strip has a level for its
-designation. In the terminal strip window the jumper column belongs to each row, the
-level goes to the symbol where a terminal of the designation has its level on the
-symbol, moving a row moves its whole block, and renaming a terminal (there, in the terminals table or in the properties) takes its
-jumper and its level along. The properties of a terminal symbol set its level
-(*Terminal level*); there and in the terminals table a typed `3@2` is designation and
-level, and a level other than 2 to 9 after `@` is refused. Renumbering
-and copying a block keep its levels under one number; the revision list names a changed
-level. A strip placed in the panel layout takes the new length when a command (`set_terminal`, `set_strip`, `renumber_strip`), the terminal strip
-window, the terminals table or the properties change its number of blocks, so that every block keeps the width of its part (a strip made longer
-or shorter by hand keeps its length). In the panel layout the upper levels land on the
-connection points of their block (parts have no points per level), and a wire between
-two levels of one designation is treated like one between two terminals of the strip:
-open while the strip is not placed, not routed through the ducts once it is. Without a
-level on the symbols nothing changes. **Jumper kinds**: plug-in
+and the check reports more levels than the part has. The levels of a designation come from one of two places. By the strip (`set_terminal`
+with `level`, no `id`) a terminal sits on the block of the terminal before it, as
+multi-level terminals always did. On the symbols (`set_terminal` with `id`, the symbol id
+from `get_strip`, or the `level` field of the symbol in the project file) a terminal sits
+on the block of its own designation, so that terminals with the same designation on
+several levels, as on drawings where every level of a block is called `3`, stay terminals
+of their own: each is its own terminal in the netlist under its key (the designation, or
+`3@2` on level 2; level 1 is no level of its own), the strip lists it on the block of
+its designation (one designation, one block; a block drawn only on its upper levels lists
+only those, its level 1 is free, and `get_strip` names the block in `block`), and the
+references (connection list, terminal connection diagram, terminal diagram, KiCad
+netlist, search, terminals table) call the upper ones `-X1:3@2`. A designation uses one
+place at a time: a change that would mix them is refused and says which one is in use.
+A key that another terminal has already is refused as well, since the two would be one
+terminal. The check reports what a project file may still hold: a key drawn twice, a
+designation with levels from both places, a block with two terminals on one level, a
+level above 9. A jumper belongs to the key of a terminal (`set_terminal` with `jumper`,
+by `id` or by the key) and bridges exactly the terminals of its keys, also on one level
+across blocks; it goes along when its terminal gets another key, unless another symbol
+keeps the old key, so that no jumper comes to bridge two levels unasked. Given the key
+alone (`terminal` `3@2`, no `id`), the level goes to all symbols of that key; a
+designation drawn only on upper levels is no key. The terminals table (its terminal
+column), the properties (*Terminal number* takes a key such as `3@2`) and `place_symbol`
+/ `update_symbol` (the label of a terminal) change designation and level in one step:
+everything is checked first, and a refused change leaves the project as it was; a level
+after `@` is 2 to 9. The terminal strip window and the field *Terminal level* of the
+properties set a level by the same rule: by the strip where the designation has its
+level from the strip or is drawn once without levels, on the symbols where it has levels
+on its symbols or is drawn more than once. Renaming a terminal takes its jumper and its
+level of the strip along. In a strip with levels on its symbols, moving a row in the
+terminal strip window moves its whole block; in a strip without them a row swaps places
+with the next one, as before. Renumbering and copying a block keep its levels under one
+number; the revision list names a changed level. A strip placed whole in the panel
+layout takes the new length when levels, designations or the order change its number of
+blocks (`set_terminal`, `set_strip` with `order`, `renumber_strip`, the terminal strip
+window, the terminals table, the properties), so that every block keeps the width of its
+part; spare terminals, accessories and terminals added, deleted, pasted or moved to
+another strip on the pages leave its length as it is, as does a strip made longer or
+shorter by hand. In the panel layout the upper levels land on the connection points of
+their block (parts have no points per level), and a wire between two levels of one
+designation is treated like one between two terminals of the strip: open while the strip
+is not placed, not routed through the ducts once it is. Without levels on the symbols
+nothing changes. **Jumper kinds**: plug-in
 jumpers (tech data `Jumper`), saddle jumpers (`Saddle jumper`) and wire jumpers (any
 level, no part); plug-in and saddle jumpers must stay on one level. Commands:
 `list_strips`, `get_strip`, `set_terminal`, `set_jumper_kind`, `set_strip`,
