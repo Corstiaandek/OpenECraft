@@ -576,6 +576,35 @@ fn older_projects_load_and_lay_out_as_before() {
 }
 
 #[test]
+fn placed_strips_take_the_length_of_their_blocks() {
+    // Terminal 1 drawn three times on level 1: six blocks, and the placed strip as long.
+    let mut prj = demo_project();
+    on_levels(&mut prj, "1", None, &[1, 1]);
+    let six = strip_length(&prj, "-X1");
+    let (ei, id) = prj.layout.find_device("-X1").map(|(e, it)| (e, it.id)).unwrap();
+    let item = |prj: &Project| prj.layout.enclosures[ei].item(id).unwrap().clone();
+    let (x0, w0) = (item(&prj).x, item(&prj).w);
+    prj.layout.enclosures[ei].items.iter_mut().find(|i| i.id == id).unwrap().w = six;
+    // Levels 2 and 3 for the copies: four blocks, two terminal widths shorter.
+    let ones: Vec<Terminal> = terminals(&prj, "-X1").into_iter().filter(|t| t.label == "1").collect();
+    prj.pages[ones[1].page].symbols[ones[1].sym].level = Some(2);
+    prj.pages[ones[2].page].symbols[ones[2].sym].level = Some(3);
+    let four = strip_length(&prj, "-X1");
+    assert!((six - four - 2.0 * 5.2).abs() < 0.01, "{six} {four}");
+    assert_eq!(crate::panel::refit_strip(&mut prj, "-X1", six), 1);
+    let it = item(&prj);
+    assert!((it.w - four).abs() < 0.01 && (it.x - x0).abs() < 0.01, "{} {}", it.w, it.x);
+    // Every block keeps its width: the points of terminals 1 and 2 are a terminal apart.
+    let points = crate::panel::device_points(&prj, &it);
+    let x = |t: &str| points.iter().find(|p| p.terminal == t && p.pin == "1").map(|p| p.pos[0]).unwrap();
+    assert!((x("2") - x("1") - 5.2).abs() < 0.01, "{} {}", x("1"), x("2"));
+    // A strip made longer by hand keeps its length.
+    prj.layout.enclosures[ei].items.iter_mut().find(|i| i.id == id).unwrap().w = w0 + 50.0;
+    assert_eq!(crate::panel::refit_strip(&mut prj, "-X1", four + 5.2), 0);
+    assert!((item(&prj).w - (w0 + 50.0)).abs() < 0.01);
+}
+
+#[test]
 fn a_jumper_by_designation_on_upper_levels_only_is_not_placed() {
     // Terminal 2 is drawn on levels 2 and 3 only: a jumper on the bare designation 2
     // bridges nothing.
@@ -649,6 +678,19 @@ fn the_strip_window_edits_terminals_by_their_key() {
     // The window's rename moves the level of the strip, as it always did.
     relabel(&mut prj, "-X1", two.page, two.sym, "5").unwrap();
     assert_eq!(prj.strips["-X1"].levels.get("5"), Some(&2));
+}
+
+#[test]
+fn edits_of_the_strip_window_refit_the_placed_strip() {
+    let mut prj = demo_project();
+    let (ei, id) = prj.layout.find_device("-X1").map(|(e, it)| (e, it.id)).unwrap();
+    let length = strip_length(&prj, "-X1");
+    prj.layout.enclosures[ei].items.iter_mut().find(|i| i.id == id).unwrap().w = length;
+    let two = terminals(&prj, "-X1").into_iter().find(|t| t.key == "2").unwrap();
+    // Terminal 2 on level 2 of the block of 1: one block less, the strip one terminal shorter.
+    crate::panel::refitting(&mut prj, "-X1", |prj| set_level(prj, "-X1", &two, 2)).unwrap();
+    let w = prj.layout.enclosures[ei].item(id).unwrap().w;
+    assert!((length - w - TERMINAL_WIDTH).abs() < 0.01, "{w} {length}");
 }
 
 #[test]
@@ -950,6 +992,27 @@ fn a_designation_another_terminal_has_is_taken_as_before() {
     assert!(set_key(&mut prj, "-X1", two.id, "3").unwrap());
     let an = crate::analysis::Analysis::checked(&prj);
     assert!(an.issues.iter().any(|i| i.message().contains("designation '3' used more than once")));
+}
+
+#[test]
+fn renaming_in_older_projects_is_as_before() {
+    // p7: terminal 2 on level 2 by the strip renamed to 3 through the front ends' call:
+    // the label alone, the level of the strip stays with designation 2.
+    let mut prj = demo_project();
+    prj.strips.entry("-X1".into()).or_default().levels.insert("2".into(), 2);
+    let two = terminals(&prj, "-X1")[1].clone();
+    assert!(crate::panel::set_terminal_key(&mut prj, "-X1", two.id, "3").unwrap());
+    assert_eq!(prj.strips["-X1"].levels.iter().map(|(k, l)| (k.as_str(), *l)).collect::<Vec<_>>(), [("2", 2)]);
+    assert_eq!(prj.pages[two.page].symbols[two.sym].label, "3");
+    // p8: 1 and 2 swapped the same way: the level of the strip stays with designation 2.
+    let mut prj = demo_project();
+    prj.strips.entry("-X1".into()).or_default().levels.insert("2".into(), 2);
+    let list = terminals(&prj, "-X1");
+    crate::panel::set_terminal_key(&mut prj, "-X1", list[0].id, "2").unwrap();
+    crate::panel::set_terminal_key(&mut prj, "-X1", list[1].id, "1").unwrap();
+    assert_eq!(prj.strips["-X1"].levels.get("2"), Some(&2));
+    let level_of = |id: u64| terminals(&prj, "-X1").into_iter().find(|t| t.id == id).unwrap().level;
+    assert_eq!((level_of(list[0].id), level_of(list[1].id)), (2, 1), "the level follows the designation");
 }
 
 #[test]
