@@ -982,3 +982,21 @@ fn an_angle_without_offsets_lays_the_texts_along_the_conductor() {
     let r = run(&mut s, "place_interruption_texts", json!({ "page": "1", "ids": [a], "xref_angle": 45, "xref_x": 5, "xref_y": 5 })).unwrap();
     assert_eq!((r["points"][0]["xref"]["x"].as_f64(), r["points"][0]["xref"]["angle"].as_f64()), (Some(5.0), Some(45.0)));
 }
+
+#[test]
+fn the_label_of_a_terminal_is_its_key() {
+    let mut s = demo_session();
+    let prj = s.project().unwrap();
+    let t = openecraft_core::strips::terminals(prj, "-X1").into_iter().find(|t| t.label == "3").unwrap();
+    let page = prj.pages[t.page].name.clone();
+    // 3@2: designation 3 on level 2, shown in the answer.
+    let out = run(&mut s, "update_symbol", json!({ "page": page, "id": t.id, "label": "3@2" })).unwrap();
+    assert_eq!((out["label"].clone(), out["level"].clone()), (json!("3"), json!(2)));
+    // A key another terminal has is refused and changes nothing.
+    let before = s.project().unwrap().clone();
+    assert!(run(&mut s, "update_symbol", json!({ "page": page, "id": t.id, "label": "2", "x": 30.0 })).is_err());
+    assert_eq!(s.project().unwrap(), &before);
+    // A new terminal placed with a key.
+    let out = run(&mut s, "place_symbol", json!({ "page": page, "symbol": "term", "tag": "-X1", "label": "7@3", "x": 300.0, "y": 100.0 })).unwrap();
+    assert_eq!((out["label"].clone(), out["level"].clone()), (json!("7"), json!(3)));
+}

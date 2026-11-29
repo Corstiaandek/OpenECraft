@@ -2098,6 +2098,7 @@ yellow	žlutá
 {}: actuator {} is {} mm above the floor, recommended {} … {} mm	{}: ovládací prvek {} je {} mm nad podlahou, doporučeno {} … {} mm
 {}: air-termination rod {} stands off the roofs	{}: jímací tyč {} stojí mimo střechy
 {}: auxiliary function(s) without main function	{}: pomocné funkce bez hlavní funkce
+{}: block {} has two terminals on level {}	{}: blok {} má dvě svorky na patře {}
 {}: breaking capacity {} kA below the short-circuit current {} kA	{}: vypínací schopnost {} kA pod zkratovým proudem {} kA
 {}: cable duct at {} mm filled {} % (limit {} %)	{}: kabelový kanál na {} mm zaplněn na {} % (mez {} %)
 {}: cable duct at {} mm too small: its {} wires cannot be routed side by side	{}: kabelový kanál na {} mm je příliš malý: jeho {} vodičů nelze položit vedle sebe
@@ -2135,7 +2136,6 @@ yellow	žlutá
 {}: jumper {} needs {} poles, the longest jumper part has {}	{}: propojka {} potřebuje {} pólů, nejdelší artikl propojky má {}
 {}: jumper {} on terminal {}, which is not placed	{}: propojka {} na svorce {}, která není umístěna
 {}: lets through {} A²s, cable {} withstands {} A²s	{}: propouští {} A²s, kabel {} snese {} A²s
-{}: level {} of terminal {} is taken by another symbol	{}: patro {} svorky {} už zabírá jiný symbol
 {}: linked electrical device {} is not in the schematic	{}: propojený elektrický přístroj {} není ve schématu
 {}: linked fluid device is not in the schematic	{}: propojený tekutinový přístroj není ve schématu
 {}: linked to several fluid devices ({})	{}: propojeno s několika tekutinovými přístroji ({})
@@ -2179,7 +2179,10 @@ yellow	žlutá
 {}: string {} of PV array {}: {} has only {} MPP trackers	{}: string {} FV pole {}: {} má jen {} MPP trackery
 {}: string {} of PV array {}: {} is no device with PV input data	{}: string {} FV pole {}: {} není zařízení s daty FV vstupu
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: svorka {} už existuje; druhý symbol na tomto patře by byl tatáž svorka
-{}: terminal {} is on level {} twice	{}: svorka {} je dvakrát na patře {}
+{}: terminal {} has its level from the strip; change it there (set_terminal without id), or set it to 1 first	{}: svorka {} má patro z lišty; změňte ho tam (set_terminal bez id) nebo ho nejdřív nastavte na 1
+{}: terminal {} has its levels on its symbols; change them there	{}: svorka {} má patra na svých symbolech; změňte je tam
+{}: terminal {} has level {}; levels go from 1 to 9	{}: svorka {} má patro {}; patra jsou 1 až 9
+{}: terminal {} has levels both from the strip and on its symbols	{}: svorka {} má patra z lišty i na svých symbolech
 {}: terminal {} is on level {}, but no terminal block is before it	{}: svorka {} je na patře {}, ale před ní není žádný svorkový blok
 {}: terminal {} uses {} levels, its part {} has {}	{}: svorka {} používá {} pater, její artikl {} má {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: svorky {} jsou {} mm nad podlahou, vyžaduje se alespoň {} mm

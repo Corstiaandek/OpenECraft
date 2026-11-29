@@ -2098,6 +2098,7 @@ yellow	galben
 {}: actuator {} is {} mm above the floor, recommended {} … {} mm	{}: elementul de acționare {} este la {} mm deasupra podelei, recomandat {} … {} mm
 {}: air-termination rod {} stands off the roofs	{}: tija de captare {} stă în afara acoperișurilor
 {}: auxiliary function(s) without main function	{}: funcție (funcții) auxiliară (auxiliare) fără funcție principală
+{}: block {} has two terminals on level {}	{}: blocul {} are două borne pe nivelul {}
 {}: breaking capacity {} kA below the short-circuit current {} kA	{}: capacitatea de rupere {} kA este sub curentul de scurtcircuit {} kA
 {}: cable duct at {} mm filled {} % (limit {} %)	{}: canalul de cablu la {} mm este umplut {} % (limită {} %)
 {}: cable duct at {} mm too small: its {} wires cannot be routed side by side	{}: canalul de cablu la {} mm este prea mic: cele {} fire ale sale nu pot fi pozate unul lângă altul
@@ -2135,7 +2136,6 @@ yellow	galben
 {}: jumper {} needs {} poles, the longest jumper part has {}	{}: puntea {} necesită {} poli, cel mai lung articol de punte are {}
 {}: jumper {} on terminal {}, which is not placed	{}: puntea {} la borna {}, care nu este plasată
 {}: lets through {} A²s, cable {} withstands {} A²s	{}: lasă să treacă {} A²s, cablul {} suportă {} A²s
-{}: level {} of terminal {} is taken by another symbol	{}: nivelul {} al bornei {} este deja ocupat de alt simbol
 {}: linked electrical device {} is not in the schematic	{}: dispozitivul electric legat {} nu este în schemă
 {}: linked fluid device is not in the schematic	{}: dispozitivul de fluid legat nu este în schemă
 {}: linked to several fluid devices ({})	{}: legat de mai multe dispozitive de fluid ({})
@@ -2179,7 +2179,10 @@ yellow	galben
 {}: string {} of PV array {}: {} has only {} MPP trackers	{}: șirul {} al câmpului fotovoltaic {}: {} are doar {} urmăritoare MPP
 {}: string {} of PV array {}: {} is no device with PV input data	{}: șirul {} al câmpului fotovoltaic {}: {} nu este un dispozitiv cu date de intrare fotovoltaică
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: borna {} există deja; un al doilea simbol pe acel nivel ar fi aceeași bornă
-{}: terminal {} is on level {} twice	{}: borna {} este de două ori pe nivelul {}
+{}: terminal {} has its level from the strip; change it there (set_terminal without id), or set it to 1 first	{}: borna {} are nivelul de la șir; schimbați-l acolo (set_terminal fără id) sau setați-l întâi la 1
+{}: terminal {} has its levels on its symbols; change them there	{}: borna {} are nivelurile pe simbolurile ei; schimbați-le acolo
+{}: terminal {} has level {}; levels go from 1 to 9	{}: borna {} are nivelul {}; nivelurile sunt de la 1 la 9
+{}: terminal {} has levels both from the strip and on its symbols	{}: borna {} are niveluri atât de la șir, cât și pe simbolurile ei
 {}: terminal {} is on level {}, but no terminal block is before it	{}: borna {} se află pe nivelul {}, dar înaintea ei nu există niciun bloc de borne
 {}: terminal {} uses {} levels, its part {} has {}	{}: borna {} folosește {} niveluri, articolul său {} are {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: bornele {} sunt la {} mm deasupra podelei, sunt necesari cel puțin {} mm

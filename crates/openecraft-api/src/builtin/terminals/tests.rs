@@ -152,16 +152,20 @@ fn a_symbol_is_found_by_its_id_and_its_key() {
 }
 
 #[test]
-fn a_symbol_goes_back_to_level_one_under_a_level_of_the_strip() {
-    // An older project: designation 3 on level 2 by the strip.
+fn a_symbol_level_under_a_level_of_the_strip_says_so() {
+    // An older project: designation 3 on level 2 by the strip. A level by id is refused
+    // and says where the level comes from; without id it goes to the designation.
     let (mut s, _) = three_ones(|prj| {
         prj.strips.entry("-X1".into()).or_default().levels.insert("3".into(), 2);
     });
     let three = strips::terminals(s.project().unwrap(), "-X1").into_iter().find(|t| t.label == "3").unwrap();
-    let strip = run(&mut s, "set_terminal", json!({ "strip": "-X1", "terminal": "3", "id": three.id, "level": 1 })).unwrap();
+    let before = s.project().unwrap().clone();
+    let err = run(&mut s, "set_terminal", json!({ "strip": "-X1", "terminal": "3", "id": three.id, "level": 1 })).unwrap_err();
+    assert!(err.contains("has its level from the strip"), "{err}");
+    assert_eq!(s.project().unwrap(), &before);
+    let strip = run(&mut s, "set_terminal", json!({ "strip": "-X1", "terminal": "3", "level": 1 })).unwrap();
     let row = strip["terminals"].as_array().unwrap().iter().find(|t| t["id"] == three.id).unwrap().clone();
     assert_eq!((row["level"].clone(), row["key"].clone()), (json!(1), json!("3")));
-    assert!(strip["rail"].as_array().unwrap().iter().any(|e| e["terminals"] == json!(["3"])), "a block of its own");
     // Without a level of the strip, level 1 leaves nothing on the symbol.
     let (mut s, _) = three_ones(|_| {});
     let two = strips::terminals(s.project().unwrap(), "-X1").into_iter().find(|t| t.label == "2").unwrap();
@@ -169,6 +173,15 @@ fn a_symbol_goes_back_to_level_one_under_a_level_of_the_strip() {
     run(&mut s, "set_terminal", json!({ "strip": "-X1", "terminal": "2", "id": two.id, "level": 1 })).unwrap();
     let prj = s.project().unwrap();
     assert!(prj.pages.iter().flat_map(|p| &p.symbols).all(|x| x.level.is_none()));
+}
+
+#[test]
+fn spare_terminals_leave_a_placed_strip_as_long_as_it_is() {
+    // As before levels on symbols: a new number of spare terminals does not refit.
+    let mut s = demo_session();
+    let (ei, id, w) = { let prj = s.project().unwrap(); let (ei, it) = prj.layout.find_device("-X1").unwrap(); (ei, it.id, it.w) };
+    run(&mut s, "set_strip", json!({ "strip": "-X1", "spares": 3 })).unwrap();
+    assert_eq!(s.project().unwrap().layout.enclosures[ei].item(id).unwrap().w, w);
 }
 
 #[test]

@@ -2056,6 +2056,7 @@ yellow	黄
 {}: actuator {} is {} mm above the floor, recommended {} … {} mm	{}: 操作部 {} は床面から {} mm です (推奨 {} … {} mm)
 {}: air-termination rod {} stands off the roofs	{}：突針 {} は屋根の外にあります
 {}: auxiliary function(s) without main function	{}: 主機能のない補助機能
+{}: block {} has two terminals on level {}	{}: ブロック {} の段 {} に端子が2つあります
 {}: breaking capacity {} kA below the short-circuit current {} kA	{}: 遮断容量 {} kA が短絡電流 {} kA を下回っています
 {}: cable duct at {} mm filled {} % (limit {} %)	{}: {} mm の位置の配線ダクトの充填率 {} % (上限 {} %)
 {}: cable duct at {} mm too small: its {} wires cannot be routed side by side	{}: {} mm の位置の配線ダクトが小さすぎます: {} 本の電線を並べて配線できません
@@ -2093,7 +2094,6 @@ yellow	黄
 {}: jumper {} needs {} poles, the longest jumper part has {}	{}: ジャンパー {} には {} 極が必要ですが、最長のジャンパー部品は {} 極です
 {}: jumper {} on terminal {}, which is not placed	{}: ジャンパー {} が配置されていない端子 {} にあります
 {}: lets through {} A²s, cable {} withstands {} A²s	{}: 通過エネルギー {} A²s、ケーブル {} の耐量は {} A²s です
-{}: level {} of terminal {} is taken by another symbol	{0}: 端子 {2} の段 {1} はすでに別の記号が使っています
 {}: linked electrical device {} is not in the schematic	{}: リンクされた電気デバイス {} が回路図にありません
 {}: linked fluid device is not in the schematic	{}: リンクされた流体デバイスが回路図にありません
 {}: linked to several fluid devices ({})	{}: 複数の流体デバイスにリンクされています ({})
@@ -2137,7 +2137,10 @@ yellow	黄
 {}: string {} of PV array {}: {} has only {} MPP trackers	{0}：PVアレイ {2} のストリング {1}：{3} のMPPトラッカーは {4} 個だけです
 {}: string {} of PV array {}: {} is no device with PV input data	{0}：PVアレイ {2} のストリング {1}：{3} はPV入力データのある機器ではありません
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: 端子 {} はすでにあります。その段の2つ目の記号は同じ端子になります
-{}: terminal {} is on level {} twice	{}: 端子 {} が段 {} に2つあります
+{}: terminal {} has its level from the strip; change it there (set_terminal without id), or set it to 1 first	{}: 端子 {} の段は端子台から来ます。そこで変更する（id なしの set_terminal）か、先に 1 にしてください
+{}: terminal {} has its levels on its symbols; change them there	{}: 端子 {} の段は記号にあります。そこで変更してください
+{}: terminal {} has level {}; levels go from 1 to 9	{}: 端子 {} の段は {} です。段は 1 から 9 です
+{}: terminal {} has levels both from the strip and on its symbols	{}: 端子 {} には端子台からの段と記号の段の両方があります
 {}: terminal {} is on level {}, but no terminal block is before it	{}: 端子 {} は {} 段目にありますが、その前に端子ブロックがありません
 {}: terminal {} uses {} levels, its part {} has {}	{}: 端子 {} は {} 段を使用していますが、その部品 {} は {} 段です
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: 端子 {} は床面から {} mm です。{} mm 以上必要です

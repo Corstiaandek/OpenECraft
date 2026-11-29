@@ -278,3 +278,14 @@ fn the_terminal_table_refuses_a_wrong_level_and_refits_the_strip() {
     let w = prj.layout.enclosures[ei].item(id).unwrap().w;
     assert!((length - w - crate::strips::TERMINAL_WIDTH).abs() < 0.01, "{w} {length}");
 }
+
+#[test]
+fn a_new_key_in_the_table_takes_the_jumper_to_that_key() {
+    // Terminal 2 with jumper 5 becomes 3@2 while 3 exists: the jumper is 3@2's, not 3's.
+    let mut prj = demo_project();
+    crate::strips::set_jumper(&mut prj, "-X1", "2", 5);
+    let two = crate::strips::terminals(&prj, "-X1").into_iter().find(|t| t.label == "2").unwrap();
+    let (_, open) = nets(&prj);
+    assert!(set_cell(&mut prj, &open, TableKind::Terminals, &two.id.to_string(), 1, "3@2").unwrap());
+    assert_eq!(prj.strips["-X1"].jumpers.iter().map(|(k, j)| (k.as_str(), *j)).collect::<Vec<_>>(), [("3@2", 5)]);
+}

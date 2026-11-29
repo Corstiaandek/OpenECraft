@@ -662,7 +662,7 @@ fn the_strip_window_edits_terminals_by_their_key() {
     assert_eq!(terminals(&prj, "-X1").iter().map(|t| t.key.as_str()).collect::<Vec<_>>(), ["1", "1@3", "1@4", "2", "3", "PE"]);
     // Renamed, the terminal takes its jumper along; the others keep the designation.
     let fourth = row(&prj, "1@4");
-    relabel(&mut prj, "-X1", fourth.page, fourth.sym, "7");
+    relabel(&mut prj, "-X1", fourth.page, fourth.sym, "7").unwrap();
     assert_eq!(prj.strips["-X1"].jumpers.get("7@4"), Some(&4));
     assert!(!prj.strips["-X1"].jumpers.contains_key("1@4"));
     assert_eq!(terminals(&prj, "-X1").iter().filter(|t| t.label == "1").count(), 2);
@@ -675,7 +675,7 @@ fn the_strip_window_edits_terminals_by_their_key() {
     set_level(&mut prj, "-X1", &two, 2).unwrap();
     assert_eq!(prj.strips["-X1"].levels.get("2"), Some(&2));
     assert!(prj.pages.iter().flat_map(|p| &p.symbols).all(|s| s.level.is_none()));
-    relabel(&mut prj, "-X1", two.page, two.sym, "5");
+    relabel(&mut prj, "-X1", two.page, two.sym, "5").unwrap();
     assert_eq!(prj.strips["-X1"].levels.get("5"), Some(&2));
 }
 
@@ -723,18 +723,22 @@ fn a_level_taken_by_another_symbol_is_refused() {
 }
 
 #[test]
-fn jumpers_take_the_level_of_their_symbol_before_that_of_the_strip() {
-    // An older project with terminal 3 on level 2 by the strip, put back on level 1 by
-    // its symbol: a jumper from 2 to 3 is on one level.
+fn a_symbol_level_under_a_level_of_the_strip_is_refused() {
+    // Designation 3 on level 2 by the strip (and drawn twice): a level on one of its
+    // symbols, also level 1, is refused with the place its level comes from.
     let mut prj = demo_project();
-    prj.strips.entry("-X1".into()).or_default().levels.insert("3".into(), 2);
+    second_two(&mut prj);
     let three = terminals(&prj, "-X1").into_iter().find(|t| t.label == "3").unwrap();
-    set_symbol_level(&mut prj, "-X1", three.page, three.sym, 1).unwrap();
-    let data = prj.strips.get_mut("-X1").unwrap();
-    data.jumpers.insert("2".into(), 6);
-    data.jumpers.insert("3".into(), 6);
-    let j = strip_jumpers(&prj, "-X1").into_iter().find(|j| j.number == 6).unwrap();
-    assert_eq!((j.level, j.problem.clone()), (1, None));
+    set_designation_level(&mut prj, "-X1", "3", 2).unwrap();
+    let before = prj.clone();
+    for level in [1, 3] {
+        let err = set_symbol_level(&mut prj, "-X1", three.page, three.sym, level).unwrap_err();
+        assert!(err.contains("terminal 3 has its level from the strip"), "{err}");
+    }
+    assert_eq!(prj, before);
+    // Level 1 for the designation puts it back on a block of its own.
+    set_designation_level(&mut prj, "-X1", "3", 1).unwrap();
+    assert_eq!(terminals(&prj, "-X1").into_iter().find(|t| t.label == "3").unwrap().level, 1);
 }
 
 #[test]
@@ -765,25 +769,100 @@ fn second_two(prj: &mut Project) -> (usize, usize) {
 }
 
 #[test]
-fn a_level_taken_by_the_strip_is_refused() {
-    // Designation 2 on level 2 by the strip: a second symbol of 2 cannot take level 2 too.
+fn the_two_places_of_levels_are_not_mixed() {
+    // Designation 2 on level 2 by the strip: a level on a symbol of 2 is refused, by the
+    // properties and by the API alike (the strip window and the properties both set it
+    // by the strip instead, see `set_level`).
     let mut prj = demo_project();
     let (page, b) = second_two(&mut prj);
     set_designation_level(&mut prj, "-X1", "2", 2).unwrap();
     let err = set_symbol_level(&mut prj, "-X1", page, b, 2).unwrap_err();
-    assert!(err.contains("level 2 of terminal 2 is taken"), "{err}");
+    assert!(err.contains("terminal 2 has its level from the strip"), "{err}");
     assert_eq!(prj.pages[page].symbols[b].level, None);
-    prj.pages[page].symbols[b].level = Some(1);
-    assert!(set_symbol_level(&mut prj, "-X1", page, b, 2).is_err(), "from level 1 of its own too");
-    // Nor the other way round.
+    // Levels on the symbols: a level of the strip for the designation is refused.
     let mut prj = demo_project();
     let (page, b) = second_two(&mut prj);
     set_symbol_level(&mut prj, "-X1", page, b, 2).unwrap();
-    assert!(set_designation_level(&mut prj, "-X1", "2", 2).is_err());
+    let err = set_designation_level(&mut prj, "-X1", "2", 3).unwrap_err();
+    assert!(err.contains("terminal 2 has its levels on its symbols"), "{err}");
     assert!(!prj.strips.get("-X1").is_some_and(|d| d.levels.contains_key("2")));
-    // Where it happened anyway (a project file), the check says so.
+    // A project file that mixes them is reported.
     prj.strips.entry("-X1".into()).or_default().levels.insert("2".into(), 2);
-    assert!(level_problems(&prj, "-X1").iter().any(|p| p == "-X1: terminal 2 is on level 2 twice"), "{:?}", level_problems(&prj, "-X1"));
+    let problems = level_problems(&prj, "-X1");
+    assert!(problems.iter().any(|p| p == "-X1: terminal 2 has levels both from the strip and on its symbols"), "{problems:?}");
+}
+
+#[test]
+fn the_strip_window_and_the_properties_set_a_level_alike() {
+    // Designation 2 on level 2 by the strip: both front ends call `set_level`, which
+    // keeps the level of the strip; a single terminal without levels gets one by the
+    // strip too, a designation drawn twice gets them on its symbols.
+    let mut prj = demo_project();
+    set_designation_level(&mut prj, "-X1", "2", 2).unwrap();
+    let two = terminals(&prj, "-X1").into_iter().find(|t| t.label == "2").unwrap();
+    set_level(&mut prj, "-X1", &two, 3).unwrap();
+    assert_eq!((prj.strips["-X1"].levels.get("2"), prj.pages[two.page].symbols[two.sym].level), (Some(&3), None));
+    let mut prj = demo_project();
+    let (page, b) = second_two(&mut prj);
+    let copy = terminals(&prj, "-X1").into_iter().find(|t| (t.page, t.sym) == (page, b)).unwrap();
+    set_level(&mut prj, "-X1", &copy, 2).unwrap();
+    assert_eq!((prj.pages[page].symbols[b].level, prj.strips.get("-X1").map(|d| d.levels.len())), (Some(2), None));
+}
+
+#[test]
+fn a_key_change_is_one_step() {
+    // Terminal 2 with jumper 5 becomes 3@2 while 3 exists: the jumper goes to 3@2.
+    let mut prj = demo_project();
+    set_jumper(&mut prj, "-X1", "2", 5);
+    let two = terminals(&prj, "-X1").into_iter().find(|t| t.label == "2").unwrap();
+    assert!(set_key(&mut prj, "-X1", two.id, "3@2").unwrap());
+    assert_eq!(prj.strips["-X1"].jumpers.iter().map(|(k, j)| (k.as_str(), *j)).collect::<Vec<_>>(), [("3@2", 5)]);
+    // A key another symbol has is refused before anything changes.
+    let mut prj = demo_project();
+    let (page, b) = second_two(&mut prj);
+    prj.pages[page].symbols[b].label = "3".into();
+    prj.pages[page].symbols[b].level = Some(2);
+    set_jumper(&mut prj, "-X1", "2", 5);
+    let two = terminals(&prj, "-X1").into_iter().find(|t| t.key == "2").unwrap();
+    let before = prj.clone();
+    assert!(set_key(&mut prj, "-X1", two.id, "3@2").is_err());
+    assert_eq!(prj, before);
+    // A wrong level, or a level on a designation with a level of the strip, too.
+    assert!(set_key(&mut prj, "-X1", two.id, "2@12").is_err());
+    set_designation_level(&mut prj, "-X1", "1", 2).unwrap();
+    let before = prj.clone();
+    assert!(set_key(&mut prj, "-X1", two.id, "1@3").is_err());
+    assert_eq!(prj, before);
+}
+
+#[test]
+fn one_level_of_a_block_taken_twice_is_reported() {
+    // Terminal 2 on level 2 of its own block by its symbol, 3 on level 2 by the strip,
+    // which puts it on the block before it: block 2 has two terminals on level 2.
+    let mut prj = demo_project();
+    let two = terminals(&prj, "-X1").into_iter().find(|t| t.label == "2").unwrap();
+    prj.pages[two.page].symbols[two.sym].level = Some(2);
+    prj.strips.entry("-X1".into()).or_default().levels.insert("3".into(), 2);
+    let problems = level_problems(&prj, "-X1");
+    assert!(problems.iter().any(|p| p == "-X1: block 2 has two terminals on level 2"), "{problems:?}");
+}
+
+#[test]
+fn levels_out_of_range_are_reported_and_not_split() {
+    // A level of 12 in a project file is reported.
+    let mut prj = demo_project();
+    let two = terminals(&prj, "-X1").into_iter().find(|t| t.label == "2").unwrap();
+    prj.pages[two.page].symbols[two.sym].level = Some(12);
+    assert!(level_problems(&prj, "-X1").iter().any(|p| p == "-X1: terminal 2 has level 12; levels go from 1 to 9"));
+    // A jumper key ending in @12 is no level: renumbering leaves it whole.
+    let mut prj = demo_project();
+    for (old, new) in [("1", "4"), ("2", "5"), ("3", "6")] {
+        let t = terminals(&prj, "-X1").into_iter().find(|t| t.label == old).unwrap();
+        prj.pages[t.page].symbols[t.sym].label = new.into();
+    }
+    prj.strips.entry("-X1".into()).or_default().jumpers.insert("5@12".into(), 4);
+    renumber(&mut prj, "-X1");
+    assert_eq!(prj.strips["-X1"].jumpers.get("5@12"), Some(&4));
 }
 
 #[test]
@@ -797,14 +876,14 @@ fn keys_typed_by_hand() {
 }
 
 #[test]
-fn a_block_of_strip_levels_moves_as_a_whole() {
-    // Terminal 2 on level 2 by the strip sits on the block of 1; moving 3 up passes the
-    // whole block, and 2 stays on the block of 1.
+fn a_strip_without_levels_on_its_symbols_moves_terminals_as_before() {
+    // Terminal 2 on level 2 by the strip: moving 3 up swaps it with 2, as it always did,
+    // and 2 then sits on the block of 3.
     let mut prj = demo_project();
     prj.strips.entry("-X1".into()).or_default().levels.insert("2".into(), 2);
     let three = terminals(&prj, "-X1").iter().position(|t| t.label == "3").unwrap();
     move_terminal(&mut prj, "-X1", three, true);
-    assert_eq!(blocks(&prj), [vec!["3"], vec!["1", "2"], vec!["PE"]]);
+    assert_eq!(blocks(&prj), [vec!["1"], vec!["3", "2"], vec!["PE"]]);
 }
 
 #[test]
@@ -821,7 +900,7 @@ fn a_jumper_on_a_key_no_terminal_has_takes_the_level_of_the_strip() {
 }
 
 #[test]
-fn level_zero_in_a_project_file_is_no_level() {
+fn level_zero_or_one_in_a_project_file_is_no_level() {
     let mut prj = demo_project();
     prj.strips.entry("-X1".into()).or_default().levels.insert("2".into(), 2);
     let json = prj.to_json();
@@ -831,7 +910,7 @@ fn level_zero_in_a_project_file_is_no_level() {
     let mut v: serde_json::Value = serde_json::from_str(&json).unwrap();
     for s in v["pages"].as_array_mut().unwrap().iter_mut().flat_map(|p| p["symbols"].as_array_mut().unwrap().iter_mut()) {
         if s["id"] == id {
-            s["level"] = serde_json::json!(0);
+            s["level"] = serde_json::json!(1);
         }
     }
     let loaded = Project::from_json(&v.to_string()).unwrap();
