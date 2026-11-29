@@ -753,3 +753,88 @@ fn a_designation_with_an_at_sign_is_no_level() {
     renumber(&mut prj, "-X1");
     assert_eq!(prj.strips["-X1"].jumpers.get("L@2"), Some(&6));
 }
+
+/// The demo with a second symbol of terminal 2 of -X1; returns its place.
+fn second_two(prj: &mut Project) -> (usize, usize) {
+    let t = terminals(prj, "-X1").into_iter().find(|t| t.label == "2").unwrap();
+    let mut b = prj.pages[t.page].symbols[t.sym].clone();
+    b.id = prj.new_id();
+    b.pos.x += 200.0;
+    prj.pages[t.page].symbols.push(b);
+    (t.page, prj.pages[t.page].symbols.len() - 1)
+}
+
+#[test]
+fn a_level_taken_by_the_strip_is_refused() {
+    // Designation 2 on level 2 by the strip: a second symbol of 2 cannot take level 2 too.
+    let mut prj = demo_project();
+    let (page, b) = second_two(&mut prj);
+    set_designation_level(&mut prj, "-X1", "2", 2).unwrap();
+    let err = set_symbol_level(&mut prj, "-X1", page, b, 2).unwrap_err();
+    assert!(err.contains("level 2 of terminal 2 is taken"), "{err}");
+    assert_eq!(prj.pages[page].symbols[b].level, None);
+    prj.pages[page].symbols[b].level = Some(1);
+    assert!(set_symbol_level(&mut prj, "-X1", page, b, 2).is_err(), "from level 1 of its own too");
+    // Nor the other way round.
+    let mut prj = demo_project();
+    let (page, b) = second_two(&mut prj);
+    set_symbol_level(&mut prj, "-X1", page, b, 2).unwrap();
+    assert!(set_designation_level(&mut prj, "-X1", "2", 2).is_err());
+    assert!(!prj.strips.get("-X1").is_some_and(|d| d.levels.contains_key("2")));
+    // Where it happened anyway (a project file), the check says so.
+    prj.strips.entry("-X1".into()).or_default().levels.insert("2".into(), 2);
+    assert!(level_problems(&prj, "-X1").iter().any(|p| p == "-X1: terminal 2 is on level 2 twice"), "{:?}", level_problems(&prj, "-X1"));
+}
+
+#[test]
+fn keys_typed_by_hand() {
+    assert_eq!(parse_key("3@2"), Ok(("3", Some(2))));
+    assert_eq!(parse_key("3"), Ok(("3", None)));
+    assert_eq!(parse_key("L@A"), Ok(("L@A", None)), "no level: a designation");
+    for wrong in ["3@300", "3@1", "3@0"] {
+        assert!(parse_key(wrong).is_err(), "{wrong}");
+    }
+}
+
+#[test]
+fn a_block_of_strip_levels_moves_as_a_whole() {
+    // Terminal 2 on level 2 by the strip sits on the block of 1; moving 3 up passes the
+    // whole block, and 2 stays on the block of 1.
+    let mut prj = demo_project();
+    prj.strips.entry("-X1".into()).or_default().levels.insert("2".into(), 2);
+    let three = terminals(&prj, "-X1").iter().position(|t| t.label == "3").unwrap();
+    move_terminal(&mut prj, "-X1", three, true);
+    assert_eq!(blocks(&prj), [vec!["3"], vec!["1", "2"], vec!["PE"]]);
+}
+
+#[test]
+fn a_jumper_on_a_key_no_terminal_has_takes_the_level_of_the_strip() {
+    // 9@3 is placed nowhere: as before, its level comes from the strip (1), so a
+    // jumper with terminal 1 is no jumper across levels.
+    let mut prj = demo_project();
+    let data = prj.strips.entry("-X1".into()).or_default();
+    data.jumpers.insert("1".into(), 6);
+    data.jumpers.insert("2".into(), 6);
+    data.jumpers.insert("9@3".into(), 6);
+    let j = strip_jumpers(&prj, "-X1").into_iter().find(|j| j.number == 6).unwrap();
+    assert_ne!(j.problem, Some(JumperProblem::DifferentLevels));
+}
+
+#[test]
+fn level_zero_in_a_project_file_is_no_level() {
+    let mut prj = demo_project();
+    prj.strips.entry("-X1".into()).or_default().levels.insert("2".into(), 2);
+    let json = prj.to_json();
+    let t = terminals(&prj, "-X1").into_iter().find(|t| t.label == "2").unwrap();
+    let id = prj.pages[t.page].symbols[t.sym].id;
+    // Write `"level": 0` into the symbol of terminal 2.
+    let mut v: serde_json::Value = serde_json::from_str(&json).unwrap();
+    for s in v["pages"].as_array_mut().unwrap().iter_mut().flat_map(|p| p["symbols"].as_array_mut().unwrap().iter_mut()) {
+        if s["id"] == id {
+            s["level"] = serde_json::json!(0);
+        }
+    }
+    let loaded = Project::from_json(&v.to_string()).unwrap();
+    let t = terminals(&loaded, "-X1").into_iter().find(|t| t.label == "2").unwrap();
+    assert_eq!((loaded.pages[t.page].symbols[t.sym].level, t.level), (None, 2));
+}

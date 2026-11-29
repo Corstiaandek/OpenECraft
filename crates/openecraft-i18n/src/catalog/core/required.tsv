@@ -1163,6 +1163,7 @@ Not a project database: {}	Keine Projektdatenbank: {}	Pas une base de données d
 Not a readable PNG image: {}	Kein lesbares PNG-Bild: {}	Image PNG illisible : {}	No es una imagen PNG legible: {}
 Not a settings scheme: {}	Kein Einstellungsschema: {}	Ce n'est pas un schéma de paramètres : {}	No es un esquema de ajustes: {}
 Not a structure template: {}	Keine Strukturvorlage: {}	Pas un modèle de structure : {}	No es una plantilla de estructura: {}
+Not a terminal key: {} (the level after @ is 2 to 9)	Kein Klemmenschlüssel: {} (die Etage nach @ ist 2 bis 9)	Pas une clé de borne : {} (l'étage après @ va de 2 à 9)	No es una clave de borne: {} (el nivel tras @ va de 2 a 9)
 Not a valid JSON file: {}	Keine gültige JSON-Datei: {}	Fichier JSON non valide : {}	Archivo JSON no válido: {}
 Not a valid KiCad file (line {})	Keine gültige KiCad-Datei (Zeile {})	Fichier KiCad non valide (ligne {})	No es un archivo de KiCad válido (línea {})
 Not a valid project file: {}	Keine gültige Projektdatei: {}	Fichier de projet non valide : {}	No es un archivo de proyecto válido: {}
@@ -1833,7 +1834,6 @@ Terminal box	Klemmenkasten	Boîte à bornes	Caja de bornes
 Terminal connection diagram	Klemmenanschlussplan	Plan de raccordement des bornes	Esquema de conexión de bornes
 Terminal data	Klemmendaten	Données de bornes	Datos de bornes
 Terminal description	Klemmenbeschreibung	Description de la borne	Descripción del borne
-Terminal level	Klemmenetage	Étage de borne	Nivel de borne
 Terminal line-up	Klemmenaufreihung	Alignement des bornes	Disposición de bornes
 Terminal marker	Klemmenmarkierer	Repère de borne	Marcador de borna
 Terminal of the motor circuit	Klemme des Motorstromkreises	Borne du circuit moteur	Borne del circuito del motor
@@ -2390,6 +2390,7 @@ yellow	gelb	jaune	amarillo
 {}: jumper {} needs {} poles, the longest jumper part has {}	{}: Brücke {} braucht {} Pole, der längste Brückenartikel hat {}	{} : le pont {} nécessite {} pôles, l'article de pont le plus long en a {}	{}: el puente {} necesita {} polos, el artículo de puente más largo tiene {}
 {}: jumper {} on terminal {}, which is not placed	{}: Brücke {} an Klemme {}, die nicht platziert ist	{} : pont {} sur la borne {}, qui n'est pas placée	{}: puente {} en el borne {}, que no está colocado
 {}: lets through {} A²s, cable {} withstands {} A²s	{}: lässt {} A²s durch, Leitung {} hält {} A²s stand	{} : laisse passer {} A²s, le câble {} supporte {} A²s	{}: deja pasar {} A²s, el cable {} soporta {} A²s
+{}: level {} of terminal {} is taken by another symbol	{}: Etage {} der Klemme {} ist schon von einem anderen Symbol belegt	{} : l'étage {} de la borne {} est déjà pris par un autre symbole	{}: el nivel {} del borne {} ya lo ocupa otro símbolo
 {}: levels {} and {} overlap	{}: Ebenen {} und {} überlappen sich	{} : les niveaux {} et {} se chevauchent	{}: los niveles {} y {} se solapan
 {}: linked electrical device {} is not in the schematic	{}: verknüpftes elektrisches Gerät {} ist nicht im Schaltplan	{} : l'appareil électrique lié {} n'est pas dans le schéma	{}: el dispositivo eléctrico vinculado {} no está en el esquema
 {}: linked fluid device is not in the schematic	{}: verknüpftes Fluidgerät ist nicht im Schaltplan	{} : l'appareil fluidique lié n'est pas dans le schéma	{}: el dispositivo de fluidos vinculado no está en el esquema
@@ -2439,6 +2440,7 @@ yellow	gelb	jaune	amarillo
 {}: string {} of PV array {}: {} has only {} MPP trackers	{}: String {} der PV-Anlage {}: {} hat nur {} MPP-Tracker	{} : chaîne {} du champ photovoltaïque {} : {} n'a que {} trackers MPP	{}: string {} del campo fotovoltaico {}: {} solo tiene {} seguidores MPP
 {}: string {} of PV array {}: {} is no device with PV input data	{}: String {} der PV-Anlage {}: {} ist kein Betriebsmittel mit PV-Eingangsdaten	{} : chaîne {} du champ photovoltaïque {} : {} n'est pas un appareil avec des données d'entrée PV	{}: string {} del campo fotovoltaico {}: {} no es un dispositivo con datos de entrada FV
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: Klemme {} gibt es schon; ein zweites Symbol auf dieser Etage wäre dieselbe Klemme	{} : la borne {} existe déjà ; un deuxième symbole à cet étage serait la même borne	{}: el borne {} ya existe; un segundo símbolo en ese nivel sería el mismo borne
+{}: terminal {} is on level {} twice	{}: Klemme {} steht zweimal auf Etage {}	{} : la borne {} est deux fois à l'étage {}	{}: el borne {} está dos veces en el nivel {}
 {}: terminal {} is on level {}, but no terminal block is before it	{}: Klemme {} liegt auf Etage {}, aber davor ist kein Klemmenblock	{} : la borne {} est à l'étage {}, mais aucun bloc ne la précède	{}: el borne {} está en el piso {}, pero no hay bloque delante
 {}: terminal {} uses {} levels, its part {} has {}	{}: Klemme {} nutzt {} Etagen, ihr Artikel {} hat {}	{} : la borne {} utilise {} étages, son article {} en a {}	{}: el borne {} usa {} pisos, su artículo {} tiene {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: Klemmen {} liegen {} mm über dem Boden, mindestens {} mm erforderlich	{} : les bornes {} sont à {} mm au-dessus du sol, au moins {} mm requis	{}: los bornes {} están a {} mm sobre el suelo, se requieren al menos {} mm

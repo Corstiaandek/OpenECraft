@@ -999,6 +999,7 @@ Not a packed project	패키지된 프로젝트가 아닙니다
 Not a project database: {}	프로젝트 데이터베이스가 아닙니다: {}
 Not a settings scheme: {}	설정 스키마가 아닙니다: {}
 Not a structure template: {}	구조 템플릿이 아님: {}
+Not a terminal key: {} (the level after @ is 2 to 9)	단자 키가 아닙니다: {} (@ 뒤의 단은 2에서 9)
 Not a valid JSON file: {}	유효한 JSON 파일이 아닙니다: {}
 Not a valid project file: {}	유효한 프로젝트 파일이 아님: {}
 Not a valid property library: {}	유효한 속성 라이브러리가 아닙니다: {}
@@ -1621,7 +1622,6 @@ Terminal box	단자함
 Terminal connection diagram	단자 연결 다이어그램
 Terminal data	단자 데이터
 Terminal description	단자 설명
-Terminal level	단자의 단
 Terminal line-up	단자 배열
 Terminal marker	단자 마커
 Terminal of the motor circuit	모터 회로의 단자
@@ -2094,6 +2094,7 @@ yellow	노랑
 {}: jumper {} needs {} poles, the longest jumper part has {}	{0}: 점퍼 {1}에 {2}극이 필요하지만 가장 긴 점퍼 부품은 {3}극입니다
 {}: jumper {} on terminal {}, which is not placed	{0}: 배치되지 않은 단자 {2}의 점퍼 {1}
 {}: lets through {} A²s, cable {} withstands {} A²s	{0}: 통과 에너지 {1} A²s, 케이블 {2}의 허용치 {3} A²s
+{}: level {} of terminal {} is taken by another symbol	{0}: 단자 {2}의 단 {1}은(는) 이미 다른 기호가 쓰고 있습니다
 {}: linked electrical device {} is not in the schematic	{0}: 연결된 전기 장치 {1}이(가) 회로도에 없습니다
 {}: linked fluid device is not in the schematic	{}: 연결된 유체 장치가 회로도에 없습니다
 {}: linked to several fluid devices ({})	{}: 여러 유체 장치에 연결됨({})
@@ -2137,6 +2138,7 @@ yellow	노랑
 {}: string {} of PV array {}: {} has only {} MPP trackers	{0}: 태양광 어레이 {2}의 스트링 {1}: {3}의 MPP 트래커는 {4}개뿐입니다
 {}: string {} of PV array {}: {} is no device with PV input data	{0}: 태양광 어레이 {2}의 스트링 {1}: {3}은(는) 태양광 입력 데이터가 있는 장치가 아닙니다
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: 단자 {}이(가) 이미 있습니다. 그 단의 두 번째 기호는 같은 단자가 됩니다
+{}: terminal {} is on level {} twice	{}: 단자 {}이(가) 단 {}에 두 번 있습니다
 {}: terminal {} is on level {}, but no terminal block is before it	{}: 단자 {}이(가) {}단에 있지만 그 앞에 단자 블록이 없습니다
 {}: terminal {} uses {} levels, its part {} has {}	{}: 단자 {}은(는) {}단을 사용하지만 해당 부품 {}은(는) {}단입니다
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: 단자 {}이(가) 바닥에서 {} mm 높이에 있습니다. 최소 {} mm가 필요합니다

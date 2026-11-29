@@ -1049,7 +1049,7 @@ pub struct SymbolInst {
     /// Terminals: level of this terminal of a multi-level block (1 = bottom), set on the
     /// symbol itself, so that terminals with the same designation on several levels
     /// differ. Missing: the level of the designation in the strip (`StripData::levels`).
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "terminal_level")]
     pub level: Option<u8>,
     /// Further properties shown beside the symbol (part number, description …).
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -1165,6 +1165,12 @@ impl SymbolInst {
             None => self.label.clone(),
         }
     }
+}
+
+/// The level of a terminal symbol in a project file: 0 is no level.
+fn terminal_level<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<u8>, D::Error> {
+    let level: Option<u8> = serde::Deserialize::deserialize(d)?;
+    Ok(level.filter(|l| *l > 0))
 }
 
 impl Default for SymbolInst {

@@ -1021,6 +1021,7 @@ Not a packed project	Nem csomagolt projekt
 Not a project database: {}	Nem projektadatbázis: {}
 Not a settings scheme: {}	Nem beállításséma: {}
 Not a structure template: {}	Nem struktúrasablon: {}
+Not a terminal key: {} (the level after @ is 2 to 9)	Nem sorkapocskulcs: {} (a @ utáni szint 2 és 9 között van)
 Not a valid JSON file: {}	Nem érvényes JSON-fájl: {}
 Not a valid KiCad file (line {})	Nem érvényes KiCad-fájl ({}. sor)
 Not a valid project file: {}	Nem érvényes projektfájl: {}
@@ -1649,7 +1650,6 @@ Terminal box	Kapocsdoboz
 Terminal connection diagram	Sorkapocs-bekötési terv
 Terminal data	Sorkapocsadatok
 Terminal description	Sorkapocsleírás
-Terminal level	Sorkapocs szintje
 Terminal line-up	Sorkapocs-sorrend
 Terminal marker	Sorkapocsjelölő
 Terminal of the motor circuit	A motoráramkör sorkapcsa
@@ -2135,6 +2135,7 @@ yellow	sárga
 {}: jumper {} needs {} poles, the longest jumper part has {}	{}: a(z) {} áthidaláshoz {} pólus szükséges, a leghosszabb áthidaló-alkatrész {} pólusú
 {}: jumper {} on terminal {}, which is not placed	{}: {} áthidalás a(z) {} sorkapcson, amely nincs elhelyezve
 {}: lets through {} A²s, cable {} withstands {} A²s	{}: {} A²s-ot enged át, a(z) {} kábel {} A²s-ot bír ki
+{}: level {} of terminal {} is taken by another symbol	{0}: a(z) {2} sorkapocs {1}. szintjét már egy másik szimbólum foglalja
 {}: linked electrical device {} is not in the schematic	{}: a kapcsolt {} villamos készülék nincs a kapcsolási rajzon
 {}: linked fluid device is not in the schematic	{}: a kapcsolt fluidkészülék nincs a kapcsolási rajzon
 {}: linked to several fluid devices ({})	{}: több fluidkészülékhez kapcsolva ({})
@@ -2178,6 +2179,7 @@ yellow	sárga
 {}: string {} of PV array {}: {} has only {} MPP trackers	{0}: a(z) {2} PV-mező {1} stringje: a(z) {3} csak {4} MPP-követővel rendelkezik
 {}: string {} of PV array {}: {} is no device with PV input data	{0}: a(z) {2} PV-mező {1} stringje: a(z) {3} nem PV-bemeneti adatokkal rendelkező eszköz
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: a(z) {} sorkapocs már létezik; egy második szimbólum ezen a szinten ugyanaz a sorkapocs lenne
+{}: terminal {} is on level {} twice	{}: a(z) {} sorkapocs kétszer van a(z) {}. szinten
 {}: terminal {} is on level {}, but no terminal block is before it	{}: a(z) {} sorkapocs a(z) {}. szinten van, de nincs előtte sorkapocsblokk
 {}: terminal {} uses {} levels, its part {} has {}	{}: a(z) {} sorkapocs {} szintet használ, a(z) {} alkatrésze {} szintes
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: a(z) {} sorkapcsok {} mm-rel vannak a padló felett, legalább {} mm szükséges

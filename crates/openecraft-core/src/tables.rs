@@ -664,11 +664,9 @@ fn set_terminal_key(prj: &mut Project, pi: usize, si: usize, value: &str) -> Res
     if s.terminal_key() == value {
         return Ok(false);
     }
-    let (label, level) = match value.rsplit_once('@') {
-        Some((base, n)) if !base.is_empty() && !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()) => (base, n.parse::<u8>().ok()),
-        _ => (value, None),
-    };
+    let (label, level) = crate::strips::parse_key(value)?;
     let (tag, own, before) = (s.tag.clone(), s.level.is_some(), (s.clone(), prj.strips.get(&s.tag).cloned()));
+    let length = crate::strips::strip_length(prj, &tag);
     if label != s.label {
         crate::strips::relabel(prj, &tag, pi, si, label);
     }
@@ -682,6 +680,8 @@ fn set_terminal_key(prj: &mut Project, pi: usize, si: usize, value: &str) -> Res
             return Err(e);
         }
     }
+    // A placed strip takes the length of its blocks after the change.
+    crate::panel::refit_strip(prj, &tag, length);
     Ok(true)
 }
 

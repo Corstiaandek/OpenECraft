@@ -1021,6 +1021,7 @@ Not a packed project	Non è un progetto compresso
 Not a project database: {}	Non è un database di progetti: {}
 Not a settings scheme: {}	Non è uno schema delle impostazioni: {}
 Not a structure template: {}	Non è un modello di struttura: {}
+Not a terminal key: {} (the level after @ is 2 to 9)	Non è una chiave di morsetto: {} (il livello dopo @ va da 2 a 9)
 Not a valid JSON file: {}	Non è un file JSON valido: {}
 Not a valid KiCad file (line {})	Non è un file KiCad valido (riga {})
 Not a valid project file: {}	Non è un file di progetto valido: {}
@@ -1649,7 +1650,6 @@ Terminal box	Cassetta morsetti
 Terminal connection diagram	Schema di collegamento morsetti
 Terminal data	Dati del morsetto
 Terminal description	Descrizione del morsetto
-Terminal level	Livello del morsetto
 Terminal line-up	Disposizione morsetti
 Terminal marker	Marcatore morsetto
 Terminal of the motor circuit	Morsetto del circuito motore
@@ -2135,6 +2135,7 @@ yellow	giallo
 {}: jumper {} needs {} poles, the longest jumper part has {}	{}: il ponticello {} richiede {} poli, l'articolo ponticello più lungo ne ha {}
 {}: jumper {} on terminal {}, which is not placed	{}: ponticello {} sul morsetto {}, che non è posizionato
 {}: lets through {} A²s, cable {} withstands {} A²s	{}: lascia passare {} A²s, il cavo {} sopporta {} A²s
+{}: level {} of terminal {} is taken by another symbol	{}: il livello {} del morsetto {} è già occupato da un altro simbolo
 {}: linked electrical device {} is not in the schematic	{}: il dispositivo elettrico collegato {} non è nello schema
 {}: linked fluid device is not in the schematic	{}: il dispositivo fluidico collegato non è nello schema
 {}: linked to several fluid devices ({})	{}: collegato a più dispositivi fluidici ({})
@@ -2178,6 +2179,7 @@ yellow	giallo
 {}: string {} of PV array {}: {} has only {} MPP trackers	{}: stringa {} del campo fotovoltaico {}: {} ha solo {} inseguitori MPP
 {}: string {} of PV array {}: {} is no device with PV input data	{}: stringa {} del campo fotovoltaico {}: {} non è un dispositivo con dati di ingresso FV
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: il morsetto {} esiste già; un secondo simbolo su quel livello sarebbe lo stesso morsetto
+{}: terminal {} is on level {} twice	{}: il morsetto {} è due volte al livello {}
 {}: terminal {} is on level {}, but no terminal block is before it	{}: il morsetto {} è sul livello {}, ma prima di esso non c'è alcun blocco morsetti
 {}: terminal {} uses {} levels, its part {} has {}	{}: il morsetto {} usa {} livelli, il suo articolo {} ne ha {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: i morsetti {} sono a {} mm dal pavimento, sono richiesti almeno {} mm

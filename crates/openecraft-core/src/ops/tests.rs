@@ -875,3 +875,15 @@ fn the_levels_of_a_copied_block_keep_one_number() {
     let keys: Vec<String> = prj.pages[0].symbols.iter().map(|s| s.terminal_key()).collect();
     assert_eq!(keys, ["1", "1@2", "1@3", "2", "2@2", "2@3"]);
 }
+
+#[test]
+fn two_copied_terminals_on_one_level_keep_their_own_numbers() {
+    let mut prj = Project::default();
+    let mut clip = Clip::new();
+    for id in [1, 2] {
+        clip.symbols.push(SymbolInst { id, sym: "term".into(), tag: "-X1".into(), label: "1".into(), ..Default::default() });
+    }
+    paste(&mut prj, 0, &clip, p(20., 20.));
+    let keys: Vec<String> = prj.pages[0].symbols.iter().map(|s| s.terminal_key()).collect();
+    assert_eq!(keys, ["1", "2"]);
+}

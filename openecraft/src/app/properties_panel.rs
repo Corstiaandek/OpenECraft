@@ -670,6 +670,10 @@ impl App {
         let tab = self.props_tab_bar(ui, device, !def.pins.is_empty(), def.show_tag || intr);
         let mut edited = s.clone();
         let mut scale = None;
+        // Terminals: the level of the symbol (that of the strip where it has none).
+        let level_now = (def.func == Func::Terminal)
+            .then(|| openecraft_core::strips::terminals(&self.session.prj, &s.tag).into_iter().find(|t| t.id == s.id).map_or(1, |t| t.level));
+        let mut level_set: Option<u8> = None;
         // The structure in effect where the symbol is: the page's or a structure box's.
         let page = &self.session.prj.pages[pi];
         let here = openecraft_core::structure::scope(page, s.pos);
@@ -781,6 +785,14 @@ impl App {
                 });
                 ui.end_row();
             }
+            if let Some(now) = level_now {
+                ui.label(tr("Terminal level"));
+                let mut level = now;
+                if ui.add(egui::DragValue::new(&mut level).range(1..=9)).changed() {
+                    level_set = Some(level);
+                }
+                ui.end_row();
+            }
             if def.func.has_tag() {
                 ui.label(tr("Function text"));
                 ui.add(egui::TextEdit::multiline(&mut edited.function_text).desired_rows(2).desired_width(160.0));
@@ -835,14 +847,19 @@ impl App {
         }
         // A device box takes its connection points to another device.
         let box_points = if device_boxes::is_box(&s) { device_boxes::points_of(&self.session.prj, &self.session.prj.pages[pi], s.id) } else { Vec::new() };
+        let mut key_edit: Option<(String, Option<u8>)> = None;
+        let mut refused = None;
         if edited != s {
-            // A terminal renamed on its strip takes its jumper, order and level along.
-            let relabel = (def.func == Func::Terminal && edited.label != s.label && edited.tag == s.tag).then(|| edited.label.clone());
-            let label = if relabel.is_some() { s.label.clone() } else { edited.label.clone() };
+            // A terminal renamed on its strip takes its jumper, order and level along; a
+            // typed `designation@level` sets the level too.
+            let typed = (def.func == Func::Terminal && edited.label != s.label && edited.tag == s.tag).then(|| edited.label.clone());
+            let label = if typed.is_some() { s.label.clone() } else { edited.label.clone() };
             // Turned and mirrored with its wires.
             self.session.prj.pages[pi].symbols[si] = SymbolInst { rot: s.rot, mirror: s.mirror, label, ..edited.clone() };
-            if let Some(new) = relabel {
-                openecraft_core::strips::relabel(&mut self.session.prj, &s.tag, pi, si, &new);
+            match typed.as_deref().map(openecraft_core::strips::parse_key) {
+                Some(Ok((label, level))) => key_edit = Some((label.to_string(), level)),
+                Some(Err(e)) => refused = Some(e),
+                None => {}
             }
             if edited.tag != s.tag {
                 for p in self.session.prj.pages[pi].symbols.iter_mut().filter(|p| box_points.contains(&p.id)) {
@@ -850,6 +867,20 @@ impl App {
                 }
             }
             routing::orient(&mut self.session.prj, pi, s.id, edited.rot, edited.mirror);
+        }
+        let level = key_edit.as_ref().and_then(|k| k.1).or(level_set);
+        if key_edit.is_some() || level.is_some() {
+            // A placed strip takes the length of its blocks after the change.
+            let done = openecraft_core::panel::refitting(&mut self.session.prj, &s.tag, |prj| {
+                if let Some((label, _)) = &key_edit {
+                    openecraft_core::strips::relabel(prj, &s.tag, pi, si, label);
+                }
+                level.map_or(Ok(()), |l| openecraft_core::strips::set_symbol_level(prj, &s.tag, pi, si, l))
+            });
+            refused = done.err().or(refused);
+        }
+        if let Some(e) = refused {
+            self.notify_error(&ui.ctx().clone(), e);
         }
         if let Some(factor) = scale {
             if let Err(e) = ops::set_symbol_scale(&mut self.session.prj, pi, s.id, factor) {

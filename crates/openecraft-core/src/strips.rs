@@ -59,22 +59,44 @@ pub fn terminals(prj: &Project, strip: &str) -> Vec<Terminal> {
     v
 }
 
-/// Moves terminal `index` (in strip order) one place up or down with all terminals of
-/// its designation, past the designation before or after it, and stores the order.
+/// Moves terminal `index` (in strip order) one place up or down with its whole block
+/// (all levels, whether set on the symbols or by the strip), past the block before or
+/// after it, and stores the order.
 pub fn move_terminal(prj: &mut Project, strip: &str, index: usize, up: bool) {
     let list = terminals(prj, strip);
     let Some(label) = list.get(index).map(|t| t.label.clone()) else { return };
-    let mut labels: Vec<String> = Vec::new();
-    for t in list {
-        if !labels.contains(&t.label) {
-            labels.push(t.label);
+    // The designations of each block on the rail, in strip order.
+    let mut blocks: Vec<Vec<String>> = Vec::new();
+    for e in terminal_elements(prj, strip).iter().filter(|e| matches!(e.kind, ElementKind::Terminal(_))) {
+        let keys = e.designations();
+        let mut labels: Vec<String> = list.iter().filter(|t| keys.contains(&t.key.as_str())).map(|t| t.label.clone()).collect();
+        if e.bottom_free {
+            labels.insert(0, e.kind.title());
+        }
+        labels.retain(|l| !blocks.iter().flatten().any(|b| b == l));
+        labels.dedup();
+        if !labels.is_empty() {
+            blocks.push(labels);
         }
     }
-    let Some(i) = labels.iter().position(|l| *l == label) else { return };
-    let other = if up { i.checked_sub(1) } else { Some(i + 1).filter(|o| *o < labels.len()) };
+    let Some(i) = blocks.iter().position(|b| b.contains(&label)) else { return };
+    let other = if up { i.checked_sub(1) } else { Some(i + 1).filter(|o| *o < blocks.len()) };
     if let Some(o) = other {
-        labels.swap(i, o);
-        prj.strips.entry(strip.to_string()).or_default().order = labels;
+        blocks.swap(i, o);
+        prj.strips.entry(strip.to_string()).or_default().order = blocks.concat();
+    }
+}
+
+/// Designation and level of a key typed by hand (`3`, `3@2`), as the terminals table and
+/// the properties read it: an `@` followed by digits is a level, which must be 2 to 9;
+/// anything else is a designation.
+pub fn parse_key(text: &str) -> Result<(&str, Option<u8>), String> {
+    match text.rsplit_once('@') {
+        Some((base, n)) if !base.is_empty() && !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()) => match n.parse::<u8>() {
+            Ok(l) if (2..=9).contains(&l) => Ok((base, Some(l))),
+            _ => Err(tr_fmt!("Not a terminal key: {} (the level after @ is 2 to 9)", text)),
+        },
+        _ => Ok((text, None)),
     }
 }
 
@@ -167,8 +189,15 @@ fn set_levels(prj: &mut Project, strip: &str, symbols: &[(usize, usize)], level:
     let level = level.max(1);
     let value = (level > 1 || by_strip).then_some(level);
     let new = SymbolInst { level: value, label: s.label.clone(), ..Default::default() }.terminal_key();
-    if new != old && terminals(prj, strip).iter().any(|t| t.key == new && !symbols.contains(&(t.page, t.sym))) {
+    let list = terminals(prj, strip);
+    let others = || list.iter().filter(|t| !symbols.contains(&(t.page, t.sym)));
+    if new != old && others().any(|t| t.key == new) {
         return Err(tr_fmt!("{}: terminal {} exists already; a second symbol on that level would be the same terminal", strip, new));
+    }
+    // Taken also by a terminal of the designation on that level by the strip.
+    let was = list.iter().find(|t| (t.page, t.sym) == (page, sym)).map_or(0, |t| t.level);
+    if (was != level || new != old) && others().any(|t| t.label == s.label && t.level == level) {
+        return Err(tr_fmt!("{}: level {} of terminal {} is taken by another symbol", strip, level, s.label));
     }
     for &(page, sym) in symbols {
         prj.pages[page].symbols[sym].level = value;
@@ -178,14 +207,21 @@ fn set_levels(prj: &mut Project, strip: &str, symbols: &[(usize, usize)], level:
 }
 
 /// Sets the level of designation `label` in the strip ([`StripData::levels`]), which
-/// its terminals without a level on their symbol take.
-pub fn set_designation_level(prj: &mut Project, strip: &str, label: &str, level: u8) {
+/// its terminals without a level on their symbol take. Refused where a symbol of the
+/// designation has that level of its own already.
+pub fn set_designation_level(prj: &mut Project, strip: &str, label: &str, level: u8) -> Result<(), String> {
+    let level = level.max(1);
+    let own = |t: &Terminal| prj.pages[t.page].symbols[t.sym].level.is_some();
+    if terminals(prj, strip).iter().any(|t| t.label == label && own(t) && t.level == level) {
+        return Err(tr_fmt!("{}: level {} of terminal {} is taken by another symbol", strip, level, label));
+    }
     let data = prj.strips.entry(strip.to_string()).or_default();
     if level <= 1 {
         data.levels.remove(label);
     } else {
         data.levels.insert(label.to_string(), level);
     }
+    Ok(())
 }
 
 /// Puts terminal `key` (its designation, or `designation@level`) on jumper `jumper`;
@@ -206,8 +242,7 @@ pub fn set_level(prj: &mut Project, strip: &str, t: &Terminal, level: u8) -> Res
     if by_symbol {
         set_symbol_level(prj, strip, t.page, t.sym, level)
     } else {
-        set_designation_level(prj, strip, &t.label, level);
-        Ok(())
+        set_designation_level(prj, strip, &t.label, level)
     }
 }
 
@@ -627,7 +662,7 @@ pub fn strip_jumpers(prj: &Project, strip: &str) -> Vec<Jumper> {
         // The level of the terminal of the key: that of its symbol before that of the strip.
         let lv = |l: &str| match list.iter().find(|t| t.key == l) {
             Some(t) => t.level,
-            None => split_key(&list, l).1.unwrap_or_else(|| data.levels.get(l).copied().unwrap_or(1)).max(1),
+            None => data.levels.get(l).copied().unwrap_or(1).max(1),
         };
         let level = group.first().map_or(1, |l| lv(l));
         let mixed_levels = group.iter().any(|l| lv(l) != level);
@@ -702,6 +737,15 @@ pub fn level_problems(prj: &Project, strip: &str) -> Vec<String> {
         }
         if e.levels.is_empty() && level_of(label) > 1 {
             v.push(tr_fmt!("{}: terminal {} is on level {}, but no terminal block is before it", strip, label, level_of(label)));
+        }
+    }
+    // One designation on one level as two terminals (by the strip and on a symbol).
+    let mut seen: Vec<(&str, u8)> = Vec::new();
+    for t in &list {
+        let twice = list.iter().any(|o| o.label == t.label && o.level == t.level && o.key != t.key);
+        if twice && !seen.contains(&(t.label.as_str(), t.level)) {
+            seen.push((t.label.as_str(), t.level));
+            v.push(tr_fmt!("{}: terminal {} is on level {} twice", strip, t.label, t.level));
         }
     }
     v

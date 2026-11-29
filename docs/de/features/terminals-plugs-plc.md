@@ -37,20 +37,25 @@ Schlüssel einer Klemme (`set_terminal` mit `jumper`, über `id` oder den Schlü
 überbrückt genau die Klemmen ihrer Schlüssel, auch auf einer Etage über mehrere Blöcke.
 Eine Klemme, die auf eine andere Etage geht, nimmt ihre Brücke mit, es sei denn, ein
 anderes Symbol behält den alten Schlüssel: dann bleibt die Brücke dort, sodass keine
-Brücke ungefragt zwei Etagen verbindet. Eine Etage, die ein anderes Symbol der
-Bezeichnung schon hat, wird abgelehnt, ebenso der Schlüssel einer anderen Klemme in der
-Tabelle der Klemmen: beide wären eine Klemme (derselbe Schlüssel zweimal gezeichnet
-meldet die Prüfung). Nur mit dem Schlüssel (`terminal` `3@2`, ohne `id`) geht die Etage
-an alle Symbole dieses Schlüssels; `level` 1 mit `id` setzt ein Symbol auch dann auf
+Brücke ungefragt zwei Etagen verbindet. Eine Etage, die eine andere Klemme der Bezeichnung schon hat, am Symbol oder durch die
+Leiste, wird abgelehnt, ebenso der Schlüssel einer anderen Klemme in der Tabelle der
+Klemmen: beide wären eine Klemme (die Prüfung meldet denselben Schlüssel zweimal
+gezeichnet und eine Bezeichnung zweimal auf einer Etage). Nur mit dem Schlüssel (`terminal` `3@2`, ohne `id`) geht die Etage an alle Symbole
+dieses Schlüssels (eine Bezeichnung, die nur auf oberen Etagen gezeichnet ist, ist kein
+Schlüssel); `level` 1 mit `id` setzt ein Symbol auch dann auf
 Etage 1 zurück, wenn die Leiste eine Etage für seine Bezeichnung hat. Im Fenster
 Klemmenleisten gehört die Brückenspalte zu jeder Zeile, die Etage geht an das Symbol,
 wenn eine Klemme der Bezeichnung ihre Etage am Symbol hat, das Verschieben einer Zeile
-verschiebt ihren ganzen Block, und das Umbenennen einer Klemme (dort, in der Tabelle der
-Klemmen oder in den Eigenschaften) nimmt ihre Brücke und ihre Etage mit. Umnummerieren
+verschiebt ihren ganzen Block, und das Umbenennen einer Klemme (dort, in der Tabelle der Klemmen oder in den
+Eigenschaften) nimmt ihre Brücke und ihre Etage mit. Die Eigenschaften eines
+Klemmensymbols setzen seine Etage (*Klemmenetage*); dort und in der Tabelle der Klemmen
+ist ein getipptes `3@2` Bezeichnung und Etage, und eine andere Etage als 2 bis 9 nach
+`@` wird abgelehnt. Umnummerieren
 und Kopieren eines Blocks halten seine Etagen unter einer Nummer; die Revisionsliste
 nennt eine geänderte Etage. Eine im Aufbauplan platzierte Leiste nimmt die neue Länge
-an, wenn ein Befehl (`set_terminal`, `set_strip`, `renumber_strip`) oder das Fenster
-Klemmenleisten die Zahl ihrer Blöcke ändert, sodass jeder Block die Breite seines
+an, wenn ein Befehl (`set_terminal`, `set_strip`, `renumber_strip`), das Fenster
+Klemmenleisten, die Tabelle der Klemmen oder die Eigenschaften die Zahl ihrer Blöcke
+ändern, sodass jeder Block die Breite seines
 Artikels behält (eine von Hand verlängerte oder gekürzte Leiste behält ihre Länge). Im
 Aufbauplan landen die oberen Etagen auf den Anschlusspunkten ihres Blocks (Artikel haben
 keine Punkte je Etage), und ein Draht zwischen zwei Etagen einer Bezeichnung wird wie

@@ -35,19 +35,21 @@ call the upper ones `-X1:3@2`. A jumper belongs to the key of a terminal (`set_t
 with `jumper`, by `id` or by the key) and bridges exactly the terminals of its keys,
 also on one level across blocks. A terminal moved to another level takes its jumper
 along, unless another symbol keeps the old key: then the jumper stays there, so that no
-jumper comes to bridge two levels. A level that another symbol of the designation has
-already is refused, as is the key of another terminal in the terminals table: the two
-would be one terminal (the same key drawn twice is reported by the check). Given the key
-alone (`terminal` `3@2`, no `id`), the level goes to all symbols of that key; `level` 1
+jumper comes to bridge two levels. A level that another terminal of the designation has already, by its symbol or by the
+strip, is refused, as is the key of another terminal in the terminals table: the two
+would be one terminal (the check reports the same key drawn twice, and a designation on
+one level twice). Given the key alone (`terminal` `3@2`, no `id`), the level goes to all symbols of that
+key (a designation drawn only on upper levels is no key); `level` 1
 with `id` puts a symbol back on level 1 also where the strip has a level for its
 designation. In the terminal strip window the jumper column belongs to each row, the
 level goes to the symbol where a terminal of the designation has its level on the
-symbol, moving a row moves its whole block, and renaming a terminal (there, in the
-terminals table or in the properties) takes its jumper and its level along. Renumbering
+symbol, moving a row moves its whole block, and renaming a terminal (there, in the terminals table or in the properties) takes its
+jumper and its level along. The properties of a terminal symbol set its level
+(*Terminal level*); there and in the terminals table a typed `3@2` is designation and
+level, and a level other than 2 to 9 after `@` is refused. Renumbering
 and copying a block keep its levels under one number; the revision list names a changed
-level. A strip placed in the panel layout takes the new length when a command
-(`set_terminal`, `set_strip`, `renumber_strip`) or the terminal strip window changes its
-number of blocks, so that every block keeps the width of its part (a strip made longer
+level. A strip placed in the panel layout takes the new length when a command (`set_terminal`, `set_strip`, `renumber_strip`), the terminal strip
+window, the terminals table or the properties change its number of blocks, so that every block keeps the width of its part (a strip made longer
 or shorter by hand keeps its length). In the panel layout the upper levels land on the
 connection points of their block (parts have no points per level), and a wire between
 two levels of one designation is treated like one between two terminals of the strip:

@@ -149,7 +149,11 @@ fn set_terminal(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let terminal = a.req("terminal").trim().to_string();
     let id = a.int("id").map(|v| v as u64);
     let list = strips::terminals(prj, &strip);
-    let found = list.iter().find(|t| id.is_none_or(|id| t.id == id) && (t.label == terminal || t.key == terminal));
+    // Given the symbol, by its designation or key; else by the key of a terminal.
+    let found = list.iter().find(|t| match id {
+        Some(id) => t.id == id && (t.label == terminal || t.key == terminal),
+        None => t.key == terminal,
+    });
     let Some(found) = found.cloned() else {
         return Err(tr_fmt!("No terminal {} on strip {}", terminal, strip));
     };
@@ -165,7 +169,7 @@ fn set_terminal(prj: &mut Project, a: &Args) -> Result<Value, String> {
             } else if by_key {
                 strips::set_key_level(prj, &strip, &terminal, l as u8)?;
             } else {
-                strips::set_designation_level(prj, &strip, &terminal, l as u8);
+                strips::set_designation_level(prj, &strip, &terminal, l as u8)?;
             }
         }
         let key = if id.is_some() || by_key { prj.pages[found.page].symbols[found.sym].terminal_key() } else { terminal.clone() };
