@@ -38,19 +38,20 @@ superiores `-X1:3@2`. Un puente pertenece a la clave de un borne (`set_terminal`
 `jumper`, por `id` o por la clave) y une exactamente los bornes de sus claves, también
 en un mismo nivel de un bloque a otro. Un borne que pasa a otro nivel se lleva su
 puente, salvo que otro símbolo conserve la clave antigua: entonces el puente se queda
-allí, para que ningún puente una dos niveles sin pedirlo. Un nivel que otro símbolo de
-la designación ya tiene se rechaza, igual que la clave de otro borne en la tabla de
-bornes: los dos serían un solo borne (la misma clave dibujada dos veces la notifica la
-comprobación). Con la clave sola (`terminal` `3@2`, sin `id`), el nivel va a todos los
-símbolos de esa clave; `level` 1 con `id` devuelve un símbolo al nivel 1 también si la
+allí, para que ningún puente una dos niveles sin pedirlo. Un nivel que otro borne de la designación ya tiene, por su símbolo o por la regleta, se
+rechaza, igual que la clave de otro borne en la tabla de bornes: los dos serían un solo
+borne (la comprobación notifica la misma clave dibujada dos veces y una designación dos
+veces en el mismo nivel). Con la clave sola (`terminal` `3@2`, sin `id`), el nivel va a todos los símbolos de esa
+clave (una designación dibujada solo en niveles superiores no es una clave); `level` 1 con `id` devuelve un símbolo al nivel 1 también si la
 regleta tiene un nivel para su designación. En la ventana de regletas de bornes la
 columna de puentes pertenece a cada fila, el nivel va al símbolo si un borne de la
-designación tiene su nivel en el símbolo, mover una fila mueve todo su bloque, y
-renombrar un borne (allí, en la tabla de bornes o en las propiedades) se lleva su puente
-y su nivel. La renumeración y la copia de un bloque mantienen sus niveles bajo un mismo
+designación tiene su nivel en el símbolo, mover una fila mueve todo su bloque, y renombrar un borne (allí, en la tabla de bornes o en las propiedades) se lleva su
+puente y su nivel. Las propiedades de un símbolo de borne fijan su nivel (*Nivel de
+borne*); allí y en la tabla de bornes un `3@2` escrito es designación y nivel, y un
+nivel distinto de 2 a 9 tras `@` se rechaza. La renumeración y la copia de un bloque mantienen sus niveles bajo un mismo
 número; la lista de revisiones nombra un nivel cambiado. Una regleta colocada en el
-plano de montaje toma la nueva longitud cuando un comando (`set_terminal`, `set_strip`,
-`renumber_strip`) o la ventana de regletas de bornes cambia su número de bloques, de
+plano de montaje toma la nueva longitud cuando un comando (`set_terminal`, `set_strip`, `renumber_strip`), la ventana de
+regletas de bornes, la tabla de bornes o las propiedades cambian su número de bloques, de
 modo que cada bloque conserva el ancho de su artículo (una regleta alargada o acortada a
 mano conserva su longitud). En el plano de montaje los niveles superiores caen en los
 puntos de conexión de su bloque (los artículos no tienen puntos por nivel), y un cable

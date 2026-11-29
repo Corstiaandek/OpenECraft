@@ -33,12 +33,15 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   the terminals table call the upper levels `-X1:3@2`. Jumpers belong to the key of a
   terminal, where the last symbol with the designation used to win; they follow a
   terminal to another level unless another symbol keeps the old key, and a level another
-  symbol has already is refused. Renumbering and copying keep the levels of a block under
+  terminal of the designation has already, on its symbol or by the strip, is refused (the
+  check reports a designation on one level twice). The properties of a terminal symbol
+  set its level. Renumbering and copying keep the levels of a block under
   one number, and the revision list names a changed level. The terminal strip window
   keeps jumpers and levels per terminal, moves whole blocks and takes jumper and level
   along when a terminal is renamed, as do the terminals table and the properties. A
   terminal strip placed in the panel layout takes the length of its blocks when a
-  command or the terminal strip window changes their number, instead of spreading them
+  command, the terminal strip window, the terminals table or the properties change their
+  number, instead of spreading them
   over the old length. Projects without levels on their symbols load and behave as
   before.
 - **Cross-select between the schematic and the panel layout:** *View › Cross-select

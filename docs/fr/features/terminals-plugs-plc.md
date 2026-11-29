@@ -39,19 +39,20 @@ supérieurs `-X1:3@2`. Un pont appartient à la clé d'une borne (`set_terminal`
 `jumper`, par `id` ou par la clé) et relie exactement les bornes de ses clés, aussi sur
 un même étage d'un bloc à l'autre. Une borne passée à un autre étage emmène son pont,
 sauf si un autre symbole garde l'ancienne clé : le pont reste alors là, de sorte
-qu'aucun pont ne relie deux étages sans qu'on le demande. Un étage qu'un autre symbole de
-la désignation a déjà est refusé, de même que la clé d'une autre borne dans la table des
-bornes : les deux seraient une seule borne (la même clé dessinée deux fois est signalée
-par la vérification). Avec la seule clé (`terminal` `3@2`, sans `id`), l'étage va à
-tous les symboles de cette clé ; `level` 1 avec `id` remet un symbole à l'étage 1 même
+qu'aucun pont ne relie deux étages sans qu'on le demande. Un étage qu'une autre borne de la désignation a déjà, par son symbole ou par le
+bornier, est refusé, de même que la clé d'une autre borne dans la table des bornes : les
+deux seraient une seule borne (la vérification signale la même clé dessinée deux fois et
+une désignation deux fois au même étage). Avec la seule clé (`terminal` `3@2`, sans `id`), l'étage va à tous les symboles de
+cette clé (une désignation dessinée seulement aux étages supérieurs n'est pas une clé) ; `level` 1 avec `id` remet un symbole à l'étage 1 même
 si le bornier a un étage pour sa désignation. Dans la fenêtre des borniers, la colonne
 des ponts appartient à chaque ligne, l'étage va au symbole si une borne de la
-désignation a son étage sur le symbole, déplacer une ligne déplace tout son bloc, et
-renommer une borne (là, dans la table des bornes ou dans les propriétés) emmène son pont
-et son étage. La renumérotation et la copie d'un bloc gardent ses étages sous un même
+désignation a son étage sur le symbole, déplacer une ligne déplace tout son bloc, et renommer une borne (là, dans la table des bornes ou dans les propriétés) emmène son
+pont et son étage. Les propriétés d'un symbole de borne règlent son étage (*Étage de
+borne*) ; là et dans la table des bornes, un `3@2` saisi est désignation et étage, et un
+étage autre que 2 à 9 après `@` est refusé. La renumérotation et la copie d'un bloc gardent ses étages sous un même
 numéro ; la liste des révisions nomme un étage modifié. Un bornier placé dans
-l'implantation prend la nouvelle longueur quand une commande (`set_terminal`,
-`set_strip`, `renumber_strip`) ou la fenêtre des borniers change son nombre de blocs, de
+l'implantation prend la nouvelle longueur quand une commande (`set_terminal`, `set_strip`, `renumber_strip`), la fenêtre des
+borniers, la table des bornes ou les propriétés changent son nombre de blocs, de
 sorte que chaque bloc garde la largeur de son article (un bornier allongé ou raccourci à
 la main garde sa longueur). Dans l'implantation, les étages supérieurs arrivent sur les
 points de raccordement de leur bloc (les articles n'ont pas de points par étage), et un
