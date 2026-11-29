@@ -520,7 +520,7 @@ fn renaming_the_lower_one_refits_the_placed_strip_in_table_properties_and_window
     // placed strip is as long as its blocks, whichever front end renames it; 1@2 stays
     // before 2 in all of them.
     type Rename = fn(&mut Project, u64);
-    let renamed: [(&str, Rename); 3] = [
+    let renamed: [(&str, Rename); 4] = [
         ("table", |prj, id| {
             let (_, open) = nets(prj);
             assert!(set_cell(prj, &open, TableKind::Terminals, &id.to_string(), 1, "77").unwrap());
@@ -531,6 +531,9 @@ fn renaming_the_lower_one_refits_the_placed_strip_in_table_properties_and_window
         ("window", |prj, id| {
             let t = crate::strips::terminals(prj, "-X1").into_iter().find(|t| t.id == id).unwrap();
             crate::panel::relabel_terminal(prj, "-X1", t.page, t.sym, "77").unwrap();
+        }),
+        ("symbol panel", |prj, id| {
+            crate::panel::set_terminal_key(prj, "-X1", id, "77").unwrap();
         }),
     ];
     let mut outcomes = Vec::new();
