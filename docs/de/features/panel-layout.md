@@ -924,7 +924,10 @@ von dort gelesen, und die Längen ihrer Kabel sind die der 3D-Verlegung.
   eine Registerkarte *Leuchten*.
 - **Installationsplan-Seiten** (*Neue Installationsplan-Seite* in der Registerkarte
   *Elektroinstallation* des Bereichs *Gebäude*, ein Seitentyp in den
-  *Seiteneigenschaften*; Befehl `add_page kind=installation_plan building=… level=…`)
+  *Seiteneigenschaften*; Befehl `add_page kind=installation_plan building=… level=…`;
+  in der Seitenansicht *Start › Neue Seite › Neue Installationsplan-Seite* mit den
+  Ebenen der Gebäude, die Räume haben, und *Alle Ebenen von …* für eine Seite je Ebene,
+  die noch keine hat, Befehl `add_installation_plan_pages`)
   drucken die Installation einer Ebene: die Wände ihrer Räume mit Lücken für Türen und
   Fenster, die Flügel und Schwenkbereiche der Türen, die Raumnamen, die in den Räumen
   stehenden Schaltschränke und Verteiler (ihre Grundfläche als Verteilersymbol, mit
@@ -951,6 +954,18 @@ von dort gelesen, und die Längen ihrer Kabel sind die der 3D-Verlegung.
   und Legende (in pt, `tag_size`, `room_size`, `legend_size`) sowie die Größen der
   Geräte- und Schranksymbole (in %, `symbol_scale`, `cabinet_scale`) werden je Seite
   eingestellt.
+  Mit dem Auswahlwerkzeug werden auf der Seite auch die Räume geändert: Ein Gerät wird
+  an den Wänden seines Raums entlang (auf die nächste) oder über seine Decke gezogen,
+  eine Tür oder ein Fenster an seiner Wand entlang und eine Wand eines Raums quer zu
+  sich, in Schritten von 10 mm. Was unter dem Zeiger liegt, wird markiert, was
+  angeklickt wurde, bleibt markiert, eine Tür an allem, was von ihr gezeichnet ist.
+  Eine Tür wird an ihrer Öffnung, ihrem Flügel oder der
+  Linie ihres Aufschlags gegriffen, auch wo ein Gerät im Aufschlag liegt. Räume mit
+  gemeinsamer Wand haben dort jeder eine eigene Wand: Die Wände auf einer Linie, die
+  sich berühren, sind eine Wand des Gebäudes und werden zusammen verschoben.
+  Die Änderung wird im Layout gemacht, sodass Grundriss
+  und 3D-Ansicht folgen, und sie wird wie jede andere rückgängig gemacht; eine
+  freigegebene oder gesperrte Seite wird nicht geändert.
 
 ![Installationsplan-Seite einer Wohnung: Räume mit Türen und Fenstern, Betriebsmittel mit ihren zur Wand gedrehten Plansymbolen, Kennzeichen auf den Produktaspekt gekürzt](../../images/installation-plan.png)
 

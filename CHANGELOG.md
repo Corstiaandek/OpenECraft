@@ -5,6 +5,42 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.4] - unreleased
 
+- **Installation plan pages of existing buildings from the page view:** *Start › New
+  page › New installation plan page* lists the levels of the buildings that have rooms
+  and adds the page of one of them, or with *All levels of …* a page for every level
+  that has none yet (command `add_installation_plan_pages`)
+  ([panel layout](docs/features/panel-layout.md#installation-outlets-switches-lights-and-their-circuits)).
+- **Installation plan pages are edited by dragging:** with the select tool a device is
+  dragged along the walls of its room or across its ceiling, a door or window along its
+  wall and a wall of a room across itself, on the page itself. A door is grabbed at its
+  gap, leaf or swing, and the walls of rooms that share a wall move together. What lies
+  under the pointer and what was clicked is marked. The change is made in the layout, so
+  the floor plan and the 3D view follow
+  ([panel layout](docs/features/panel-layout.md#installation-outlets-switches-lights-and-their-circuits)).
+- **Projects of Elektroplanung:** projects of the freeware program *Elektroplanung*
+  (`.epr`) are opened as a project (*File › Import › Import project of another
+  program…*, *File › Open*, `import_project`): the plants as functions, the sheets as
+  pages, the symbols of the file as project symbols with their drawing and connection
+  points, wires, busbars, terminals with their levels, references, drawings, texts and
+  pictures. The title block of the file is the title block of the pages; the cross
+  references and the fuse overview are report pages (device list and the new report
+  *Fuse overview*). Contacts with the tag of a coil become its auxiliary functions,
+  wires are joined exactly where the file names a connection, and a wire that ends on a
+  reference goes on at the reference of the other sheet that points back. Sheets larger
+  than their page are scaled down on request (`fit=true`): the dialog of the import says
+  how many sheets do not fit and by how many percent each reaches over its drawing area
+  (`import_project --inspect` on the command line). On request (`rooms=true`) the
+  floor plans among the sheets become a building of the layout: a level with the
+  rooms, doors and devices of each sheet, whose page is then the installation plan of
+  that level and follows what is moved in the layout; the import window says how many
+  rooms, doors and devices each floor plan holds. A message lists what the file
+  holds and the project does not. Plugins can add importers of further project files
+  (`Registry::importer`, with parameters `Registry::importer_with`, with what to know
+  about a file before the import `Registry::notes`; requests `import` and `import_notes`
+  of external plugins)
+  ([#277](https://github.com/nilres/OpenECraft/issues/277),
+  [data exchange](docs/features/data-exchange.md#projects-of-elektroplanung),
+  [file format](docs/epr-format.md), [plugins](docs/plugins.md)).
 - **Grips in the symbol editor:** a selected element of a symbol shows grips like the
   shapes of a page: rectangles are resized at their corners and edge middles, images at
   their corners (keeping their aspect ratio), lines and polylines move their points,
