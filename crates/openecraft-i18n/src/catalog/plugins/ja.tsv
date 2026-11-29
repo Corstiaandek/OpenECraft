@@ -352,6 +352,7 @@ Hoses, fluid nets and groups, electro-fluid links and PCT loops	ホース、流�
 Hyperlink (URL)	ハイパーリンク (URL)
 IP address or bus address	IP アドレスまたはバスアドレス
 IT system with distributed neutral	中性線を配線した IT 系統
+Id of one terminal symbol (see get_strip): its level is set on that symbol alone, so terminals with the same designation on several levels can differ; a jumper belongs to the key of the terminal (designation@level)	端子記号1つのID（get_strip を参照）: 段はその記号だけに設定されるので、同じ名前で段の違う端子を区別できます。ジャンパーは端子のキー（名前@段）に属します
 Id of the door or window (as listed by list_rooms)	ドアまたは窓の Id（list_rooms の一覧どおり）
 Id of the panel item (from mounting_list)	盤アイテムの ID (mounting_list から)
 Id of the path or reservation	経路または予約領域の ID
@@ -913,6 +914,7 @@ Target language code	ターゲット言語コード
 Target languages separated by commas or blanks, e.g. de, fr	ターゲット言語 (カンマまたはスペース区切り、例: de, fr)
 Temperature rise at the roof against the middle (1 … 2)	中央部に対する天井部の温度上昇 (1 … 2)
 Terminal designation	端子の名称
+Terminal designation, or the key of a terminal on a level set on its symbol (3@2)	端子の名称、または記号に段がある端子のキー (3@2)
 Terminal designations in strip order, separated by commas	端子台の順序の端子の名称 (カンマ区切り)
 Terminal order, levels, jumpers, spare terminals and accessories	端子の順序、段、ジャンパー、予備端子、付属品
 Text height in mm	テキストの高さ (mm)

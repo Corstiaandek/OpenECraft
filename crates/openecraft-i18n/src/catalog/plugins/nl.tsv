@@ -354,6 +354,7 @@ Hoses, fluid nets and groups, electro-fluid links and PCT loops	Slangen, fluïdu
 Hyperlink (URL)	Hyperlink (URL)
 IP address or bus address	IP-adres of busadres
 IT system with distributed neutral	IT-stelsel met meegevoerde neutrale geleider
+Id of one terminal symbol (see get_strip): its level is set on that symbol alone, so terminals with the same designation on several levels can differ; a jumper belongs to the key of the terminal (designation@level)	Id van één klemsymbool (zie get_strip): de etage wordt alleen op dat symbool gezet, zodat klemmen met dezelfde aanduiding op meerdere etages kunnen verschillen; een brug hoort bij de sleutel van de klem (aanduiding@etage)
 Id of the door or window (as listed by list_rooms)	Id van de deur of het raam (zoals vermeld door list_rooms)
 Id of the panel item (from mounting_list)	ID van het element (uit mounting_list)
 Id of the path or reservation	Id van het pad of de reservering
@@ -919,6 +920,7 @@ Target language code	Code van de doeltaal
 Target languages separated by commas or blanks, e.g. de, fr	Doeltalen gescheiden door komma's of spaties, bijv. de, fr
 Temperature rise at the roof against the middle (1 … 2)	Temperatuurstijging bij het dak ten opzichte van het midden (1 … 2)
 Terminal designation	Klemaanduiding
+Terminal designation, or the key of a terminal on a level set on its symbol (3@2)	Klemaanduiding, of de sleutel van een klem op een etage op het symbool (3@2)
 Terminal designations in strip order, separated by commas	Klemaanduidingen in strookvolgorde, gescheiden door komma's
 Terminal order, levels, jumpers, spare terminals and accessories	Klemvolgorde, etages, bruggen, reserveklemmen en toebehoren
 Text height in mm	Teksthoogte in mm
