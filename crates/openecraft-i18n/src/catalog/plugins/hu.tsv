@@ -396,7 +396,6 @@ Kind: machining, punching or busbar	Típus: machining, punching vagy busbar
 Known length of the cable in m (taken instead of the 3D route)	A kábel ismert hossza m-ben (a 3D nyomvonal helyett ezt használja)
 Label shown when the value is asked for	A felirat, amely az érték lekérdezésekor jelenik meg
 Label shown with the value	Az értékkel együtt megjelenő felirat
-Label: terminal number, PLC address or potential name	Felirat: sorkapocsszám, PLC-cím vagy potenciálnév
 Landscape (true) or portrait (false)	Fekvő (true) vagy álló (false)
 Language the project texts are written in, e.g. en	A projektszövegek nyelve, pl. en
 Larger round holes are milled, mm	Az ennél nagyobb kerek furatok marással készülnek, mm
@@ -414,7 +413,6 @@ Length in metres	Hossz méterben
 Length in metres (default from the node positions)	Hossz méterben (alapértelmezés: a csomópontok pozíciójából)
 Length inside an enclosure per end in metres	Hossz a szekrényen belül végenként, méterben
 Length of a shield pigtail in mm	Az árnyékolás-pigtail hossza mm-ben
-Level of a multi-level terminal (1 = bottom); upper levels sit on the block of the terminal before	Emeletes sorkapocs szintje (1 = alsó); a felső szintek az előző sorkapocs blokkján ülnek
 Library id or customer rule set name to no longer verify against	A könyvtár azonosítója vagy az ügyfél-szabálykészlet neve, amely alapján már nem kell ellenőrizni
 Library id or customer rule set name to verify against	A könyvtár azonosítója vagy az ügyfél-szabálykészlet neve, amely alapján ellenőrizni kell
 Library the symbols are listed under (default: KiCad)	A könyvtár, amely alatt a szimbólumok megjelennek (alapértelmezett: KiCad)
@@ -918,7 +916,6 @@ Takes pages or page items out of their project option (hidden content is shown a
 Target language code	Célnyelv kódja
 Target languages separated by commas or blanks, e.g. de, fr	Célnyelvek vesszővel vagy szóközzel elválasztva, pl. de, fr
 Temperature rise at the roof against the middle (1 … 2)	Hőmérséklet-emelkedés a tetőnél a középhez képest (1 … 2)
-Terminal designation	Sorkapocs megnevezése
 Terminal designation, or the key of a terminal on a level set on its symbol (3@2)	Sorkapocs megnevezése, vagy a szimbólumon megadott szinten lévő sorkapocs kulcsa (3@2)
 Terminal designations in strip order, separated by commas	Sorkapocs-megnevezések lécsorrendben, vesszővel elválasztva
 Terminal order, levels, jumpers, spare terminals and accessories	Sorkapocssorrend, szintek, áthidalások, tartalék sorkapcsok és tartozékok

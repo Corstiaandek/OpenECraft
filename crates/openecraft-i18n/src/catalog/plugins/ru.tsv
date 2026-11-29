@@ -396,7 +396,6 @@ Kind: machining, punching or busbar	Тип: machining, punching или busbar
 Known length of the cable in m (taken instead of the 3D route)	Известная длина кабеля в m (берётся вместо 3D-трассы)
 Label shown when the value is asked for	Надпись, показываемая при запросе значения
 Label shown with the value	Надпись, показываемая вместе со значением
-Label: terminal number, PLC address or potential name	Надпись: номер клеммы, адрес ПЛК или имя потенциала
 Landscape (true) or portrait (false)	Альбомная (true) или книжная (false)
 Language the project texts are written in, e.g. en	Язык, на котором написаны тексты проекта, например en
 Larger round holes are milled, mm	Круглые отверстия большего размера фрезеруются, мм
@@ -414,7 +413,6 @@ Length in metres	Длина в метрах
 Length in metres (default from the node positions)	Длина в метрах (по умолчанию по положениям узлов)
 Length inside an enclosure per end in metres	Длина внутри корпуса на конец в метрах
 Length of a shield pigtail in mm	Длина косички экрана в мм
-Level of a multi-level terminal (1 = bottom); upper levels sit on the block of the terminal before	Ярус многоярусной клеммы (1 = нижний); верхние ярусы находятся на блоке предыдущей клеммы
 Library id or customer rule set name to no longer verify against	ID библиотеки или имя набора правил заказчика, по которому больше не выполняется проверка
 Library id or customer rule set name to verify against	ID библиотеки или имя набора правил заказчика, по которому выполняется проверка
 Library the symbols are listed under (default: KiCad)	Библиотека, в которой перечисляются символы (по умолчанию: KiCad)
@@ -918,7 +916,6 @@ Takes pages or page items out of their project option (hidden content is shown a
 Target language code	Код целевого языка
 Target languages separated by commas or blanks, e.g. de, fr	Целевые языки через запятую или пробел, например de, fr
 Temperature rise at the roof against the middle (1 … 2)	Повышение температуры у крыши относительно середины (1 … 2)
-Terminal designation	Обозначение клеммы
 Terminal designation, or the key of a terminal on a level set on its symbol (3@2)	Обозначение клеммы или ключ клеммы на ярусе, заданном на символе (3@2)
 Terminal designations in strip order, separated by commas	Обозначения клемм в порядке колодки через запятую
 Terminal order, levels, jumpers, spare terminals and accessories	Порядок клемм, ярусы, перемычки, резервные клеммы и принадлежности
