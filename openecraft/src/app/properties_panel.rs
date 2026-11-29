@@ -788,7 +788,7 @@ impl App {
             if let Some(now) = level_now {
                 ui.label(tr("Terminal level"));
                 let mut level = now;
-                if ui.add(egui::DragValue::new(&mut level).range(1..=9)).changed() {
+                if ui.add(egui::DragValue::new(&mut level).range(1..=openecraft_core::strips::MAX_LEVEL).clamp_existing_to_range(false)).changed() {
                     level_set = Some(level);
                 }
                 ui.end_row();
@@ -847,7 +847,7 @@ impl App {
         }
         // A device box takes its connection points to another device.
         let box_points = if device_boxes::is_box(&s) { device_boxes::points_of(&self.session.prj, &self.session.prj.pages[pi], s.id) } else { Vec::new() };
-        let mut key_edit: Option<(String, Option<u8>)> = None;
+        let mut key_edit: Option<String> = None;
         let mut refused = None;
         if edited != s {
             // A terminal renamed on its strip takes its jumper, order and level along; a
@@ -856,8 +856,9 @@ impl App {
             let label = if typed.is_some() { s.label.clone() } else { edited.label.clone() };
             // Turned and mirrored with its wires.
             self.session.prj.pages[pi].symbols[si] = SymbolInst { rot: s.rot, mirror: s.mirror, label, ..edited.clone() };
+            // A typed key with a level sets it; without one the symbol keeps its own.
             match typed.as_deref().map(openecraft_core::strips::parse_key) {
-                Some(Ok((label, level))) => key_edit = Some((label.to_string(), level)),
+                Some(Ok((label, level))) => key_edit = Some(openecraft_core::strips::key_of(label, level.or(s.level))),
                 Some(Err(e)) => refused = Some(e),
                 None => {}
             }
@@ -868,16 +869,17 @@ impl App {
             }
             routing::orient(&mut self.session.prj, pi, s.id, edited.rot, edited.mirror);
         }
-        let level = key_edit.as_ref().and_then(|k| k.1).or(level_set);
-        if key_edit.is_some() || level.is_some() {
-            // A placed strip takes the length of its blocks after the change.
-            let done = openecraft_core::panel::refitting(&mut self.session.prj, &s.tag, |prj| {
-                if let Some((label, _)) = &key_edit {
-                    openecraft_core::strips::relabel(prj, &s.tag, pi, si, label);
-                }
-                level.map_or(Ok(()), |l| openecraft_core::strips::set_symbol_level(prj, &s.tag, pi, si, l))
-            });
-            refused = done.err().or(refused);
+        // Designation and level go through the same calls as the terminals table and the
+        // terminal strip window, which also fit a placed strip to its blocks.
+        if let Some(key) = key_edit {
+            refused = openecraft_core::panel::set_terminal_key(&mut self.session.prj, &s.tag, s.id, &key).err().or(refused);
+        }
+        if let Some(level) = level_set {
+            let t = openecraft_core::strips::terminals(&self.session.prj, &s.tag).into_iter().find(|t| t.id == s.id);
+            if let Some(t) = t {
+                let done = openecraft_core::panel::refitting(&mut self.session.prj, &s.tag, |prj| openecraft_core::strips::set_level(prj, &s.tag, &t, level));
+                refused = done.err().or(refused);
+            }
         }
         if let Some(e) = refused {
             self.notify_error(&ui.ctx().clone(), e);

@@ -533,7 +533,7 @@ impl App {
                         }
                         let mut level = r.level;
                         if ui
-                            .add(egui::DragValue::new(&mut level).range(1..=4))
+                            .add(egui::DragValue::new(&mut level).range(1..=strips::MAX_LEVEL).clamp_existing_to_range(false))
                             .on_hover_text(tr("Level of a multi-level terminal: upper levels sit on the block of the terminal before, or on the block of their designation where a terminal of it has its level on the symbol"))
                             .changed()
                         {
@@ -556,22 +556,24 @@ impl App {
                 });
             });
         });
-        let changed = data != before || !relabel.is_empty() || !levels.is_empty() || !jumpers_set.is_empty() || moved.is_some() || sort || renumber;
+        // Spare terminals, accessories and jumpers leave a placed strip as long as it is.
+        if data != before {
+            self.session.prj.strips.insert(strip.clone(), data);
+        }
+        for (key, j) in jumpers_set {
+            strips::set_jumper(&mut self.session.prj, &strip, &key, j);
+        }
+        let changed = !relabel.is_empty() || !levels.is_empty() || moved.is_some() || sort || renumber;
         if changed {
-            // Placed in the panel layout, the strip takes the length of its blocks after the edits.
+            // Placed in the panel layout, the strip takes the length of its blocks after
+            // changes of levels, designations and order.
             let renumbered = openecraft_core::panel::refitting(&mut self.session.prj, &strip, |prj| {
-                if data != before {
-                    prj.strips.insert(strip.clone(), data);
-                }
-                for (key, j) in jumpers_set {
-                    strips::set_jumper(prj, &strip, &key, j);
-                }
                 let mut refused = None;
                 for (t, level) in levels {
                     refused = strips::set_level(prj, &strip, &t, level).err().or(refused);
                 }
                 for (page, sym, new) in relabel {
-                    strips::relabel(prj, &strip, page, sym, &new);
+                    refused = strips::relabel(prj, &strip, page, sym, &new).err().or(refused);
                 }
                 if let Some((i, up)) = moved {
                     strips::move_terminal(prj, &strip, i, up);
