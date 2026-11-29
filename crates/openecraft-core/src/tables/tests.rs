@@ -259,3 +259,22 @@ fn the_terminal_table_shows_and_edits_the_key() {
     let err = set_cell(&mut prj, &open, TableKind::Terminals, &id.to_string(), 1, "1");
     assert!(err.is_err() && prj == before, "{err:?}");
 }
+
+#[test]
+fn the_terminal_table_refuses_a_wrong_level_and_refits_the_strip() {
+    let mut prj = demo_project();
+    let three = crate::strips::terminals(&prj, "-X1").into_iter().find(|t| t.label == "3").unwrap();
+    let key = prj.pages[three.page].symbols[three.sym].id.to_string();
+    let (_, open) = nets(&prj);
+    let before = prj.clone();
+    assert!(set_cell(&mut prj, &open, TableKind::Terminals, &key, 1, "3@300").is_err());
+    assert_eq!(prj, before);
+    // Terminal 3 as level 2 of the block of 1... is level 2 of block 3: no change of
+    // length. Renamed to 2@2, it joins block 2: one block less, the strip shorter.
+    let (ei, id) = prj.layout.find_device("-X1").map(|(e, it)| (e, it.id)).unwrap();
+    let length = crate::strips::strip_length(&prj, "-X1");
+    prj.layout.enclosures[ei].items.iter_mut().find(|i| i.id == id).unwrap().w = length;
+    assert!(set_cell(&mut prj, &open, TableKind::Terminals, &key, 1, "2@2").unwrap());
+    let w = prj.layout.enclosures[ei].item(id).unwrap().w;
+    assert!((length - w - crate::strips::TERMINAL_WIDTH).abs() < 0.01, "{w} {length}");
+}

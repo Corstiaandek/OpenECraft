@@ -1021,6 +1021,7 @@ Not a packed project	Inte ett packat projekt
 Not a project database: {}	Ingen projektdatabas: {}
 Not a settings scheme: {}	Inte ett inställningsschema: {}
 Not a structure template: {}	Inte en strukturmall: {}
+Not a terminal key: {} (the level after @ is 2 to 9)	Inte en plintnyckel: {} (våningen efter @ är 2 till 9)
 Not a valid JSON file: {}	Ingen giltig JSON-fil: {}
 Not a valid KiCad file (line {})	Inte en giltig KiCad-fil (rad {})
 Not a valid project file: {}	Inte en giltig projektfil: {}
@@ -1649,7 +1650,6 @@ Terminal box	Kopplingslåda
 Terminal connection diagram	Plintanslutningsschema
 Terminal data	Plintdata
 Terminal description	Plintbeskrivning
-Terminal level	Plintvåning
 Terminal line-up	Plintuppställning
 Terminal marker	Plintmärkning
 Terminal of the motor circuit	Plint i motorkretsen
@@ -2135,6 +2135,7 @@ yellow	gul
 {}: jumper {} needs {} poles, the longest jumper part has {}	{}: bygel {} behöver {} poler, den längsta bygelartikeln har {}
 {}: jumper {} on terminal {}, which is not placed	{}: bygel {} på plint {}, som inte är placerad
 {}: lets through {} A²s, cable {} withstands {} A²s	{}: släpper igenom {} A²s, kabeln {} tål {} A²s
+{}: level {} of terminal {} is taken by another symbol	{}: våning {} på plint {} är redan upptagen av en annan symbol
 {}: linked electrical device {} is not in the schematic	{}: den länkade elektriska apparaten {} finns inte i schemat
 {}: linked fluid device is not in the schematic	{}: den länkade fluidapparaten finns inte i schemat
 {}: linked to several fluid devices ({})	{}: länkad till flera fluidapparater ({})
@@ -2178,6 +2179,7 @@ yellow	gul
 {}: string {} of PV array {}: {} has only {} MPP trackers	{}: sträng {} i solcellsfält {}: {} har bara {} MPP-spårare
 {}: string {} of PV array {}: {} is no device with PV input data	{}: sträng {} i solcellsfält {}: {} är ingen enhet med PV-ingångsdata
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: plint {} finns redan; en andra symbol på den våningen vore samma plint
+{}: terminal {} is on level {} twice	{}: plint {} står två gånger på våning {}
 {}: terminal {} is on level {}, but no terminal block is before it	{}: plint {} ligger på våning {}, men det finns inget plintblock före den
 {}: terminal {} uses {} levels, its part {} has {}	{}: plint {} använder {} våningar, dess artikel {} har {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: plintarna {} ligger {} mm över golvet, minst {} mm krävs

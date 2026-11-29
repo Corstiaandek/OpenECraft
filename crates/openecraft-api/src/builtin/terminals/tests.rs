@@ -182,3 +182,25 @@ fn a_level_given_by_key_goes_to_its_symbols() {
     assert!(data.levels.is_empty(), "no level stored under a key: {:?}", data.levels);
     assert_eq!(data.jumpers.get("1@3"), Some(&6));
 }
+
+#[test]
+fn a_designation_drawn_only_on_upper_levels_is_no_key() {
+    // Terminal 2 only on levels 2 and 3: "2" without id names no terminal.
+    let mut prj = openecraft_core::sample::demo_project();
+    let two = strips::terminals(&prj, "-X1").into_iter().find(|t| t.label == "2").unwrap();
+    prj.pages[two.page].symbols[two.sym].level = Some(2);
+    let mut s = with_project(prj);
+    let before = s.project().unwrap().clone();
+    assert!(run(&mut s, "set_terminal", json!({ "strip": "-X1", "terminal": "2", "level": 3 })).is_err());
+    assert!(run(&mut s, "set_terminal", json!({ "strip": "-X1", "terminal": "2", "jumper": 4 })).is_err());
+    assert_eq!(s.project().unwrap(), &before);
+    // A level taken by a symbol is refused by designation too.
+    let mut prj = openecraft_core::sample::demo_project();
+    let three = strips::terminals(&prj, "-X1").into_iter().find(|t| t.label == "3").unwrap();
+    let mut b = prj.pages[three.page].symbols[three.sym].clone();
+    b.id = prj.new_id();
+    b.level = Some(2);
+    prj.pages[three.page].symbols.push(b);
+    let mut s = with_project(prj);
+    assert!(run(&mut s, "set_terminal", json!({ "strip": "-X1", "terminal": "3", "level": 2 })).is_err());
+}

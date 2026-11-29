@@ -1021,6 +1021,7 @@ Not a packed project	Není zabalený projekt
 Not a project database: {}	Není databáze projektů: {}
 Not a settings scheme: {}	Není schéma nastavení: {}
 Not a structure template: {}	Nejde o šablonu struktury: {}
+Not a terminal key: {} (the level after @ is 2 to 9)	Není klíč svorky: {} (patro za @ je 2 až 9)
 Not a valid JSON file: {}	Není platný soubor JSON: {}
 Not a valid KiCad file (line {})	Není platný soubor KiCad (řádek {})
 Not a valid project file: {}	Neplatný soubor projektu: {}
@@ -1649,7 +1650,6 @@ Terminal box	Svorková skříňka
 Terminal connection diagram	Schéma připojení svorek
 Terminal data	Údaje svorky
 Terminal description	Popis svorky
-Terminal level	Patro svorky
 Terminal line-up	Řazení svorek
 Terminal marker	Štítek svorky
 Terminal of the motor circuit	Svorka obvodu motoru
@@ -2135,6 +2135,7 @@ yellow	žlutá
 {}: jumper {} needs {} poles, the longest jumper part has {}	{}: propojka {} potřebuje {} pólů, nejdelší artikl propojky má {}
 {}: jumper {} on terminal {}, which is not placed	{}: propojka {} na svorce {}, která není umístěna
 {}: lets through {} A²s, cable {} withstands {} A²s	{}: propouští {} A²s, kabel {} snese {} A²s
+{}: level {} of terminal {} is taken by another symbol	{}: patro {} svorky {} už zabírá jiný symbol
 {}: linked electrical device {} is not in the schematic	{}: propojený elektrický přístroj {} není ve schématu
 {}: linked fluid device is not in the schematic	{}: propojený tekutinový přístroj není ve schématu
 {}: linked to several fluid devices ({})	{}: propojeno s několika tekutinovými přístroji ({})
@@ -2178,6 +2179,7 @@ yellow	žlutá
 {}: string {} of PV array {}: {} has only {} MPP trackers	{}: string {} FV pole {}: {} má jen {} MPP trackery
 {}: string {} of PV array {}: {} is no device with PV input data	{}: string {} FV pole {}: {} není zařízení s daty FV vstupu
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: svorka {} už existuje; druhý symbol na tomto patře by byl tatáž svorka
+{}: terminal {} is on level {} twice	{}: svorka {} je dvakrát na patře {}
 {}: terminal {} is on level {}, but no terminal block is before it	{}: svorka {} je na patře {}, ale před ní není žádný svorkový blok
 {}: terminal {} uses {} levels, its part {} has {}	{}: svorka {} používá {} pater, její artikl {} má {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: svorky {} jsou {} mm nad podlahou, vyžaduje se alespoň {} mm

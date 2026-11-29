@@ -1021,6 +1021,7 @@ Not a packed project	Paketlenmiş proje değil
 Not a project database: {}	Proje veritabanı değil: {}
 Not a settings scheme: {}	Ayar şeması değil: {}
 Not a structure template: {}	Yapı şablonu değil: {}
+Not a terminal key: {} (the level after @ is 2 to 9)	Klemens anahtarı değil: {} (@ işaretinden sonraki kat 2 ile 9 arası)
 Not a valid JSON file: {}	Geçerli bir JSON dosyası değil: {}
 Not a valid KiCad file (line {})	Geçerli bir KiCad dosyası değil (satır {})
 Not a valid project file: {}	Geçerli bir proje dosyası değil: {}
@@ -1649,7 +1650,6 @@ Terminal box	Klemens kutusu
 Terminal connection diagram	Klemens bağlantı şeması
 Terminal data	Klemens verileri
 Terminal description	Klemens açıklaması
-Terminal level	Klemens katı
 Terminal line-up	Klemens dizilimi
 Terminal marker	Klemens işareti
 Terminal of the motor circuit	Motor devresinin klemensi
@@ -2135,6 +2135,7 @@ yellow	sarı
 {}: jumper {} needs {} poles, the longest jumper part has {}	{}: {} köprüsü {} kutup gerektiriyor, en uzun köprü parçası {} kutuplu
 {}: jumper {} on terminal {}, which is not placed	{}: {} köprüsü, yerleştirilmemiş {} klemensinde
 {}: lets through {} A²s, cable {} withstands {} A²s	{}: {} A²s geçiriyor, {} kablosu {} A²s dayanıyor
+{}: level {} of terminal {} is taken by another symbol	{0}: {2} klemensinin {1}. katı zaten başka bir sembolde
 {}: linked electrical device {} is not in the schematic	{}: ilişkilendirilmiş elektrik cihazı {} şemada değil
 {}: linked fluid device is not in the schematic	{}: ilişkilendirilmiş akışkan cihazı şemada değil
 {}: linked to several fluid devices ({})	{}: birden fazla akışkan cihazıyla ilişkilendirilmiş ({})
@@ -2178,6 +2179,7 @@ yellow	sarı
 {}: string {} of PV array {}: {} has only {} MPP trackers	{0}: PV dizisi {2} içindeki {1} dizisi: {3} yalnızca {4} MPP izleyiciye sahip
 {}: string {} of PV array {}: {} is no device with PV input data	{0}: PV dizisi {2} içindeki {1} dizisi: {3} PV giriş verisi olan bir cihaz değil
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: {} klemensi zaten var; o kattaki ikinci bir sembol aynı klemens olurdu
+{}: terminal {} is on level {} twice	{}: {} klemensi {}. katta iki kez var
 {}: terminal {} is on level {}, but no terminal block is before it	{}: {} klemensi {} katında, ancak önünde klemens bloğu yok
 {}: terminal {} uses {} levels, its part {} has {}	{}: {} klemensi {} kat kullanıyor, {} parçasında {} var
 {}: terminals {} are {} mm above the floor, at least {} mm required	{0}: {1} klemensleri zeminden {2} mm yukarıda, en az {3} mm gerekli

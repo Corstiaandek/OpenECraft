@@ -1021,6 +1021,7 @@ Not a packed project	To nie jest spakowany projekt
 Not a project database: {}	To nie jest baza danych projektów: {}
 Not a settings scheme: {}	To nie jest schemat ustawień: {}
 Not a structure template: {}	To nie jest szablon struktury: {}
+Not a terminal key: {} (the level after @ is 2 to 9)	To nie klucz zacisku: {} (piętro po @ to 2 do 9)
 Not a valid JSON file: {}	To nie jest prawidłowy plik JSON: {}
 Not a valid KiCad file (line {})	To nie jest prawidłowy plik KiCad (wiersz {})
 Not a valid project file: {}	To nie jest prawidłowy plik projektu: {}
@@ -1649,7 +1650,6 @@ Terminal box	Skrzynka zaciskowa
 Terminal connection diagram	Schemat podłączeń zacisków
 Terminal data	Dane zacisku
 Terminal description	Opis zacisku
-Terminal level	Piętro zacisku
 Terminal line-up	Rozmieszczenie zacisków
 Terminal marker	Oznacznik zacisku
 Terminal of the motor circuit	Zacisk obwodu silnika
@@ -2135,6 +2135,7 @@ yellow	żółty
 {}: jumper {} needs {} poles, the longest jumper part has {}	{}: mostek {} wymaga {} biegunów, najdłuższy artykuł mostka ma {}
 {}: jumper {} on terminal {}, which is not placed	{}: mostek {} na zacisku {}, który nie jest umieszczony
 {}: lets through {} A²s, cable {} withstands {} A²s	{}: przepuszcza {} A²s, kabel {} wytrzymuje {} A²s
+{}: level {} of terminal {} is taken by another symbol	{}: piętro {} zacisku {} zajmuje już inny symbol
 {}: linked electrical device {} is not in the schematic	{}: powiązane urządzenie elektryczne {} nie jest na schemacie
 {}: linked fluid device is not in the schematic	{}: powiązane urządzenie płynowe nie jest na schemacie
 {}: linked to several fluid devices ({})	{}: powiązane z kilkoma urządzeniami płynowymi ({})
@@ -2178,6 +2179,7 @@ yellow	żółty
 {}: string {} of PV array {}: {} has only {} MPP trackers	{}: łańcuch {} instalacji PV {}: {} ma tylko {} trackery MPP
 {}: string {} of PV array {}: {} is no device with PV input data	{}: łańcuch {} instalacji PV {}: {} nie jest urządzeniem z danymi wejścia PV
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: zacisk {} już istnieje; drugi symbol na tym piętrze byłby tym samym zaciskiem
+{}: terminal {} is on level {} twice	{}: zacisk {} jest dwa razy na piętrze {}
 {}: terminal {} is on level {}, but no terminal block is before it	{}: zacisk {} znajduje się na piętrze {}, ale przed nim nie ma bloku zacisków
 {}: terminal {} uses {} levels, its part {} has {}	{}: zacisk {} wykorzystuje {} pięter, jego artykuł {} ma {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: zaciski {} znajdują się {} mm nad podłogą, wymagane co najmniej {} mm

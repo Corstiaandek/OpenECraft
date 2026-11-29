@@ -1021,6 +1021,7 @@ Not a packed project	Não é um projeto empacotado
 Not a project database: {}	Não é um banco de dados de projetos: {}
 Not a settings scheme: {}	Não é um esquema de configurações: {}
 Not a structure template: {}	Não é um modelo de estrutura: {}
+Not a terminal key: {} (the level after @ is 2 to 9)	Não é uma chave de borne: {} (o nível após @ vai de 2 a 9)
 Not a valid JSON file: {}	Não é um arquivo JSON válido: {}
 Not a valid KiCad file (line {})	Não é um arquivo válido do KiCad (linha {})
 Not a valid project file: {}	Não é um arquivo de projeto válido: {}
@@ -1649,7 +1650,6 @@ Terminal box	Caixa de bornes
 Terminal connection diagram	Diagrama de conexões de bornes
 Terminal data	Dados do borne
 Terminal description	Descrição do borne
-Terminal level	Nível do borne
 Terminal line-up	Alinhamento de bornes
 Terminal marker	Marcador de borne
 Terminal of the motor circuit	Borne do circuito do motor
@@ -2135,6 +2135,7 @@ yellow	amarelo
 {}: jumper {} needs {} poles, the longest jumper part has {}	{}: a ponte {} requer {} polos, a peça de ponte mais longa tem {}
 {}: jumper {} on terminal {}, which is not placed	{}: ponte {} no borne {}, que não está posicionado
 {}: lets through {} A²s, cable {} withstands {} A²s	{}: deixa passar {} A²s, o cabo {} suporta {} A²s
+{}: level {} of terminal {} is taken by another symbol	{}: o nível {} do borne {} já está ocupado por outro símbolo
 {}: linked electrical device {} is not in the schematic	{}: o dispositivo elétrico vinculado {} não está no esquema elétrico
 {}: linked fluid device is not in the schematic	{}: o dispositivo de fluido vinculado não está no esquema elétrico
 {}: linked to several fluid devices ({})	{}: vinculado a vários dispositivos de fluido ({})
@@ -2178,6 +2179,7 @@ yellow	amarelo
 {}: string {} of PV array {}: {} has only {} MPP trackers	{}: string {} do sistema fotovoltaico {}: {} tem apenas {} rastreadores MPP
 {}: string {} of PV array {}: {} is no device with PV input data	{}: string {} do sistema fotovoltaico {}: {} não é um dispositivo com dados de entrada FV
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: o borne {} já existe; um segundo símbolo nesse nível seria o mesmo borne
+{}: terminal {} is on level {} twice	{}: o borne {} está duas vezes no nível {}
 {}: terminal {} is on level {}, but no terminal block is before it	{}: o borne {} está no nível {}, mas não há bloco de bornes antes dele
 {}: terminal {} uses {} levels, its part {} has {}	{}: o borne {} usa {} níveis, sua peça {} tem {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: os bornes {} estão a {} mm acima do piso, são necessários pelo menos {} mm

@@ -1021,6 +1021,7 @@ Not a packed project	Geen verpakt project
 Not a project database: {}	Geen projectdatabase: {}
 Not a settings scheme: {}	Geen instellingenschema: {}
 Not a structure template: {}	Geen structuursjabloon: {}
+Not a terminal key: {} (the level after @ is 2 to 9)	Geen klemsleutel: {} (de etage na @ is 2 tot 9)
 Not a valid JSON file: {}	Geen geldig JSON-bestand: {}
 Not a valid KiCad file (line {})	Geen geldig KiCad-bestand (regel {})
 Not a valid project file: {}	Geen geldig projectbestand: {}
@@ -1649,7 +1650,6 @@ Terminal box	Klemmenkast
 Terminal connection diagram	Klemaansluitschema
 Terminal data	Klemgegevens
 Terminal description	Klembeschrijving
-Terminal level	Klemetage
 Terminal line-up	Klemmenopstelling
 Terminal marker	Klemmarkering
 Terminal of the motor circuit	Klem van de motorstroomkring
@@ -2135,6 +2135,7 @@ yellow	geel
 {}: jumper {} needs {} poles, the longest jumper part has {}	{}: brug {} heeft {} polen nodig, het langste brugartikel heeft er {}
 {}: jumper {} on terminal {}, which is not placed	{}: brug {} op klem {}, die niet is geplaatst
 {}: lets through {} A²s, cable {} withstands {} A²s	{}: laat {} A²s door, kabel {} verdraagt {} A²s
+{}: level {} of terminal {} is taken by another symbol	{}: etage {} van klem {} is al bezet door een ander symbool
 {}: linked electrical device {} is not in the schematic	{}: gekoppeld elektrisch apparaat {} staat niet in het schema
 {}: linked fluid device is not in the schematic	{}: gekoppeld vloeistoftechnisch apparaat staat niet in het schema
 {}: linked to several fluid devices ({})	{}: gekoppeld aan meerdere vloeistoftechnische apparaten ({})
@@ -2178,6 +2179,7 @@ yellow	geel
 {}: string {} of PV array {}: {} has only {} MPP trackers	{}: string {} van PV-veld {}: {} heeft maar {} MPP-trackers
 {}: string {} of PV array {}: {} is no device with PV input data	{}: string {} van PV-veld {}: {} is geen apparaat met PV-ingangsgegevens
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: klem {} bestaat al; een tweede symbool op die etage zou dezelfde klem zijn
+{}: terminal {} is on level {} twice	{}: klem {} staat twee keer op etage {}
 {}: terminal {} is on level {}, but no terminal block is before it	{}: klem {} ligt op etage {}, maar er staat geen klemblok voor
 {}: terminal {} uses {} levels, its part {} has {}	{}: klem {} gebruikt {} etages, het artikel {} ervan heeft er {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: klemmen {} liggen {} mm boven de vloer, minimaal {} mm vereist

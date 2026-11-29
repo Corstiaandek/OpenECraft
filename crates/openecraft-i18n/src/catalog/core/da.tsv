@@ -1021,6 +1021,7 @@ Not a packed project	Ikke et pakket projekt
 Not a project database: {}	Ikke en projektdatabase: {}
 Not a settings scheme: {}	Ikke et indstillingsskema: {}
 Not a structure template: {}	Ikke en strukturskabelon: {}
+Not a terminal key: {} (the level after @ is 2 to 9)	Ikke en klemmenøgle: {} (etagen efter @ er 2 til 9)
 Not a valid JSON file: {}	Ikke en gyldig JSON-fil: {}
 Not a valid KiCad file (line {})	Ikke en gyldig KiCad-fil (linje {})
 Not a valid project file: {}	Ikke en gyldig projektfil: {}
@@ -1649,7 +1650,6 @@ Terminal box	Klemkasse
 Terminal connection diagram	Klemtilslutningsdiagram
 Terminal data	Klemmedata
 Terminal description	Klemmebeskrivelse
-Terminal level	Klemmeetage
 Terminal line-up	Klemopstilling
 Terminal marker	Klemmærkat
 Terminal of the motor circuit	Klemme i motorkredsen
@@ -2135,6 +2135,7 @@ yellow	gul
 {}: jumper {} needs {} poles, the longest jumper part has {}	{}: Broen {} kræver {} poler, den længste broartikel har {}
 {}: jumper {} on terminal {}, which is not placed	{}: bro {} på klemme {}, som ikke er placeret
 {}: lets through {} A²s, cable {} withstands {} A²s	{}: slipper {} A²s igennem, kablet {} tåler {} A²s
+{}: level {} of terminal {} is taken by another symbol	{}: etage {} på klemme {} er allerede optaget af et andet symbol
 {}: linked electrical device {} is not in the schematic	{}: Den tilknyttede elektriske enhed {} er ikke i diagrammet
 {}: linked fluid device is not in the schematic	{}: Den tilknyttede fluidenhed er ikke i diagrammet
 {}: linked to several fluid devices ({})	{}: tilknyttet flere fluidenheder ({})
@@ -2178,6 +2179,7 @@ yellow	gul
 {}: string {} of PV array {}: {} has only {} MPP trackers	{}: streng {} i solcelleanlæg {}: {} har kun {} MPP-trackere
 {}: string {} of PV array {}: {} is no device with PV input data	{}: streng {} i solcelleanlæg {}: {} er ingen enhed med PV-indgangsdata
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: klemme {} findes allerede; et andet symbol på den etage ville være den samme klemme
+{}: terminal {} is on level {} twice	{}: klemme {} står to gange på etage {}
 {}: terminal {} is on level {}, but no terminal block is before it	{}: klemme {} er på etage {}, men der er ingen klemmeblok foran den
 {}: terminal {} uses {} levels, its part {} has {}	{}: klemme {} bruger {} etager, dens artikel {} har {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: klemmer {} er {} mm over gulvet, mindst {} mm påkrævet

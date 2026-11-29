@@ -1021,6 +1021,7 @@ Not a packed project	Nu este un proiect împachetat
 Not a project database: {}	Nu este o bază de date de proiecte: {}
 Not a settings scheme: {}	Nu este o schemă de setări: {}
 Not a structure template: {}	Nu este un șablon de structură: {}
+Not a terminal key: {} (the level after @ is 2 to 9)	Nu este o cheie de bornă: {} (nivelul după @ este de la 2 la 9)
 Not a valid JSON file: {}	Nu este un fișier JSON valid: {}
 Not a valid KiCad file (line {})	Nu este un fișier KiCad valid (linia {})
 Not a valid project file: {}	Nu este un fișier de proiect valid: {}
@@ -1649,7 +1650,6 @@ Terminal box	Cutie de borne
 Terminal connection diagram	Schemă de conectare a bornelor
 Terminal data	Date bornă
 Terminal description	Descriere bornă
-Terminal level	Nivelul bornei
 Terminal line-up	Dispunere borne
 Terminal marker	Marcaj de bornă
 Terminal of the motor circuit	Borna circuitului motorului
@@ -2135,6 +2135,7 @@ yellow	galben
 {}: jumper {} needs {} poles, the longest jumper part has {}	{}: puntea {} necesită {} poli, cel mai lung articol de punte are {}
 {}: jumper {} on terminal {}, which is not placed	{}: puntea {} la borna {}, care nu este plasată
 {}: lets through {} A²s, cable {} withstands {} A²s	{}: lasă să treacă {} A²s, cablul {} suportă {} A²s
+{}: level {} of terminal {} is taken by another symbol	{}: nivelul {} al bornei {} este deja ocupat de alt simbol
 {}: linked electrical device {} is not in the schematic	{}: dispozitivul electric legat {} nu este în schemă
 {}: linked fluid device is not in the schematic	{}: dispozitivul de fluid legat nu este în schemă
 {}: linked to several fluid devices ({})	{}: legat de mai multe dispozitive de fluid ({})
@@ -2178,6 +2179,7 @@ yellow	galben
 {}: string {} of PV array {}: {} has only {} MPP trackers	{}: șirul {} al câmpului fotovoltaic {}: {} are doar {} urmăritoare MPP
 {}: string {} of PV array {}: {} is no device with PV input data	{}: șirul {} al câmpului fotovoltaic {}: {} nu este un dispozitiv cu date de intrare fotovoltaică
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: borna {} există deja; un al doilea simbol pe acel nivel ar fi aceeași bornă
+{}: terminal {} is on level {} twice	{}: borna {} este de două ori pe nivelul {}
 {}: terminal {} is on level {}, but no terminal block is before it	{}: borna {} se află pe nivelul {}, dar înaintea ei nu există niciun bloc de borne
 {}: terminal {} uses {} levels, its part {} has {}	{}: borna {} folosește {} niveluri, articolul său {} are {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: bornele {} sunt la {} mm deasupra podelei, sunt necesari cel puțin {} mm

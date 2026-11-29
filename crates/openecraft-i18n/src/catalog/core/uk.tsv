@@ -1021,6 +1021,7 @@ Not a packed project	Не є запакованим проєктом
 Not a project database: {}	Не є базою даних проєктів: {}
 Not a settings scheme: {}	Не є схемою параметрів: {}
 Not a structure template: {}	Не шаблон структури: {}
+Not a terminal key: {} (the level after @ is 2 to 9)	Не ключ клеми: {} (ярус після @ від 2 до 9)
 Not a valid JSON file: {}	Недійсний файл JSON: {}
 Not a valid KiCad file (line {})	Недійсний файл KiCad (рядок {})
 Not a valid project file: {}	Недійсний файл проєкту: {}
@@ -1649,7 +1650,6 @@ Terminal box	Клемна коробка
 Terminal connection diagram	Схема підключення клем
 Terminal data	Дані клеми
 Terminal description	Опис клеми
-Terminal level	Ярус клеми
 Terminal line-up	Розташування клем
 Terminal marker	Маркер клеми
 Terminal of the motor circuit	Клема кола двигуна
@@ -2135,6 +2135,7 @@ yellow	жовтий
 {}: jumper {} needs {} poles, the longest jumper part has {}	{}: перемичка {} потребує {} полюсів, найдовший виріб перемички має {}
 {}: jumper {} on terminal {}, which is not placed	{}: перемичка {} на клемі {}, яку не розміщено
 {}: lets through {} A²s, cable {} withstands {} A²s	{}: пропускає {} A²s, кабель {} витримує {} A²s
+{}: level {} of terminal {} is taken by another symbol	{}: ярус {} клеми {} уже зайнятий іншим символом
 {}: linked electrical device {} is not in the schematic	{}: пов’язаного електричного пристрою {} немає на схемі
 {}: linked fluid device is not in the schematic	{}: пов’язаного гідропневматичного пристрою немає на схемі
 {}: linked to several fluid devices ({})	{}: пов’язано з кількома гідропневматичними пристроями ({})
@@ -2178,6 +2179,7 @@ yellow	жовтий
 {}: string {} of PV array {}: {} has only {} MPP trackers	{}: ланцюжок {} фотоелектричного поля {}: {} має лише {} MPP-трекери
 {}: string {} of PV array {}: {} is no device with PV input data	{}: ланцюжок {} фотоелектричного поля {}: {} не є пристроєм з даними входу ФЕ
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: клема {} уже є; другий символ на цьому ярусі був би тією самою клемою
+{}: terminal {} is on level {} twice	{}: клема {} двічі на ярусі {}
 {}: terminal {} is on level {}, but no terminal block is before it	{}: клема {} розташована на ярусі {}, але перед нею немає клемного блока
 {}: terminal {} uses {} levels, its part {} has {}	{}: клема {} використовує ярусів: {}, її виріб {} має {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: клеми {} розташовано на {} мм над підлогою, потрібно щонайменше {} мм

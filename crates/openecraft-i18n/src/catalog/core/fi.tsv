@@ -1021,6 +1021,7 @@ Not a packed project	Ei pakattu projekti
 Not a project database: {}	Ei projektitietokanta: {}
 Not a settings scheme: {}	Ei asetusskeema: {}
 Not a structure template: {}	Ei rakennemalli: {}
+Not a terminal key: {} (the level after @ is 2 to 9)	Ei riviliittimen avain: {} (kerros @-merkin jälkeen on 2–9)
 Not a valid JSON file: {}	Ei kelvollinen JSON-tiedosto: {}
 Not a valid KiCad file (line {})	Ei kelvollinen KiCad-tiedosto (rivi {})
 Not a valid project file: {}	Ei kelvollinen projektitiedosto: {}
@@ -1649,7 +1650,6 @@ Terminal box	Riviliitinkotelo
 Terminal connection diagram	Riviliittimen liitäntäkaavio
 Terminal data	Riviliittimen tiedot
 Terminal description	Riviliittimen kuvaus
-Terminal level	Riviliittimen kerros
 Terminal line-up	Riviliitinjärjestys
 Terminal marker	Riviliitinmerkki
 Terminal of the motor circuit	Moottoripiirin riviliitin
@@ -2135,6 +2135,7 @@ yellow	keltainen
 {}: jumper {} needs {} poles, the longest jumper part has {}	{}: silta {} tarvitsee {} napaa, pisimmässä siltaosassa on {}
 {}: jumper {} on terminal {}, which is not placed	{}: silta {} riviliittimessä {}, jota ei ole sijoitettu
 {}: lets through {} A²s, cable {} withstands {} A²s	{}: päästää läpi {} A²s, kaapeli {} kestää {} A²s
+{}: level {} of terminal {} is taken by another symbol	{0}: riviliittimen {2} kerros {1} on jo toisen symbolin käytössä
 {}: linked electrical device {} is not in the schematic	{}: linkitetty sähkölaite {} ei ole piirikaaviossa
 {}: linked fluid device is not in the schematic	{}: linkitetty fluidilaite ei ole piirikaaviossa
 {}: linked to several fluid devices ({})	{}: linkitetty useisiin fluidilaitteisiin ({})
@@ -2178,6 +2179,7 @@ yellow	keltainen
 {}: string {} of PV array {}: {} has only {} MPP trackers	{0}: aurinkopaneelikentän {2} merkkijono {1}: laitteessa {3} on vain {4} MPP-seurainta
 {}: string {} of PV array {}: {} is no device with PV input data	{0}: aurinkopaneelikentän {2} merkkijono {1}: {3} ei ole laite, jolla on aurinkosähkötulon tiedot
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: riviliitin {} on jo olemassa; toinen symboli tässä kerroksessa olisi sama riviliitin
+{}: terminal {} is on level {} twice	{}: riviliitin {} on kahdesti kerroksessa {}
 {}: terminal {} is on level {}, but no terminal block is before it	{}: riviliitin {} on kerroksessa {}, mutta sitä ennen ei ole riviliitinlohkoa
 {}: terminal {} uses {} levels, its part {} has {}	{}: riviliitin {} käyttää {} kerrosta, sen osassa {} on {}
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: riviliittimet {} ovat {} mm lattian yläpuolella, vähintään {} mm vaaditaan
