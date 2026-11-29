@@ -3,7 +3,7 @@
 The notable changes of each OpenECraft release. The section of a version is the text of
 its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
-## [0.1.4] - unreleased
+## [0.1.4] - 2026-11-29
 
 - **Lower title blocks:** a plot frame sets the height it keeps for its title block
   (*Title block height* in the frame dialog, `set_frame --title_height`; 0 keeps the
