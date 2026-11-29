@@ -2302,7 +2302,7 @@ pub fn virtual_wiring(prj: &Project, conns: &[Connection]) -> (Vec<RoutedWire>, 
         let sb = &prj.pages[c.b.page].symbols[c.b.sym];
         let from = crate::netlist::pin_designation(prj, c.a);
         let to = crate::netlist::pin_designation(prj, c.b);
-        if sa.tag == sb.tag && (sa.label==sb.label || prj.symbol(&sa.sym).is_none_or(|d|d.func!=crate::symbols::Func::Terminal)
+        if sa.tag == sb.tag && (sa.terminal_key()==sb.terminal_key() || prj.symbol(&sa.sym).is_none_or(|d|d.func!=crate::symbols::Func::Terminal)
             || prj.symbol(&sb.sym).is_none_or(|d|d.func!=crate::symbols::Func::Terminal)) {
             continue; // internal connection (e.g. bridged on the device)
         }
